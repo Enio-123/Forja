@@ -89,6 +89,7 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   await p.getByRole('button', { name: 'Ver evolução' }).click();
   await p.waitForTimeout(900); await shot('14-evolucao');
   ok(await p.getByRole('heading', { name: /^Treino [A-F] ·/ }).count() === 1, 'treino aparece no histórico');
+  await p.getByRole('figure', { name: 'Treinos por semana' }).locator('svg path.chart-col').first().waitFor({ state: 'attached' });
   ok(await p.getByRole('figure', { name: 'Treinos por semana' }).locator('svg path.chart-col').count() >= 1, 'gráfico de frequência desenhado');
   { // touch/hover readout on the weekly chart
     const fig = p.getByRole('figure', { name: 'Treinos por semana' }); const bb = await fig.boundingBox();
@@ -109,7 +110,7 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   ok(await p.getByText('Escolha uma data até hoje.').isVisible(), 'data futura recusada');
   await p.getByLabel('Data').fill(new Date(Date.now() - 7 * 86400000).toLocaleDateString('sv-SE'));
   await p.getByRole('button', { name: 'Salvar' }).click();
-  await p.getByRole('figure', { name: 'Peso corporal ao longo do tempo' }).waitFor();
+  await p.getByRole('figure', { name: 'Peso corporal ao longo do tempo' }).locator('circle.chart-dot').nth(1).waitFor({ state: 'attached' });
   ok(await p.getByRole('figure', { name: 'Peso corporal ao longo do tempo' }).locator('circle.chart-dot').count() === 2, 'gráfico de peso com os dois registros');
   await shot('14b-peso');
   // the exercise trained first now shows its progress as a chart

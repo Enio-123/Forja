@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { Inbox } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { animFor } from '../data/ascii';
 
 export const fade = {
   initial: { opacity: 0, y: 14 },
@@ -53,31 +53,18 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const end = window.setTimeout(onDone, 1750);
     return () => { ts.forEach(clearTimeout); clearTimeout(end); };
   }, [onDone]);
-  const filled = Math.round((p / 100) * 14);
   return (
     <motion.div className="intro" exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: 0.4 }}>
       <div style={{ display: 'grid', placeItems: 'center', gap: 22 }}>
         <Mark size={92} animate />
         <motion.div initial={{ opacity: 0, letterSpacing: '0.5em' }} animate={{ opacity: 1, letterSpacing: '0.24em' }} transition={{ delay: 0.55, duration: 0.6 }}
           style={{ fontWeight: 700, fontSize: 26 }}>FORJA</motion.div>
-        <motion.div className="mono small" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }} style={{ color: 'var(--faint)' }} aria-hidden="true">
-          <span className="accent">{'▓'.repeat(filled)}</span>{'░'.repeat(14 - filled)}
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }} aria-hidden="true" style={{ width: 120, height: 3, borderRadius: 3, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+          <div style={{ width: `${p}%`, height: '100%', background: 'var(--orange)', transition: 'width 0.25s ease' }} />
         </motion.div>
       </div>
     </motion.div>
   );
-}
-
-/** Animated ASCII demonstration. */
-export function AsciiAnim({ anim, size = 13, speed = 700, paused = false, className = '' }: { anim: string; size?: number; speed?: number; paused?: boolean; className?: string }) {
-  const frames = animFor(anim);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (paused || frames.length < 2) return;
-    const t = window.setInterval(() => setI((x) => (x + 1) % frames.length), speed);
-    return () => clearInterval(t);
-  }, [frames, speed, paused]);
-  return <div className={`ascii ${className}`} style={{ fontSize: size }} aria-hidden="true">{frames[i % frames.length]}</div>;
 }
 
 export function Sheet({ open, onClose, children, label }: { open: boolean; onClose: () => void; children: ReactNode; label: string }) {
@@ -111,7 +98,7 @@ export function Bar({ value, delay = 0 }: { value: number; delay?: number }) {
   );
 }
 
-export function Ring({ value, size = 120, stroke = 10, children }: { value: number; size?: number; stroke?: number; children?: ReactNode }) {
+export function Ring({ value, size = 120, stroke = 10, smooth = false, children }: { value: number; size?: number; stroke?: number; smooth?: boolean; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
@@ -119,7 +106,7 @@ export function Ring({ value, size = 120, stroke = 10, children }: { value: numb
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} fill="none" />
         <motion.circle cx={size / 2} cy={size / 2} r={r} stroke="var(--orange)" strokeWidth={stroke} fill="none" strokeLinecap="round"
-          strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.max(0, Math.min(1, value))) }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
+          strokeDasharray={c} initial={{ strokeDashoffset: c }} animate={{ strokeDashoffset: c * (1 - Math.max(0, Math.min(1, value))) }} transition={smooth ? { duration: 1, ease: 'linear' } : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }} />
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center' }}>{children}</div>
     </div>
@@ -143,10 +130,10 @@ export function BarChart({ data, unit = '' }: { data: { label: string; value: nu
   );
 }
 
-export function Empty({ art, title, text, action }: { art: string; title: string; text: string; action?: ReactNode }) {
+export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="glass card" style={{ textAlign: 'center', display: 'grid', gap: 12, justifyItems: 'center', padding: 28 }}>
-      <div className="ascii" style={{ fontSize: 12, color: 'var(--faint)' }} aria-hidden="true">{art}</div>
+      <div className="empty-ic" aria-hidden="true">{icon ?? <Inbox size={24} />}</div>
       <h3>{title}</h3>
       <p className="muted small" style={{ maxWidth: 320 }}>{text}</p>
       {action}
@@ -154,14 +141,19 @@ export function Empty({ art, title, text, action }: { art: string; title: string
   );
 }
 
-export const EMPTY_ART = `╭───────────╮
-│ ░░░░░░░░░ │
-│ ░░░░░░░░░ │
-╰───────────╯`;
-
 export function Spinner({ label = 'Carregando' }: { label?: string }) {
-  const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI((x) => (x + 1) % 8), 110); return () => clearInterval(t); }, []);
-  const s = '░░░░░░░░'.split('').map((c, k) => (k === i || k === (i + 7) % 8 ? '▓' : c)).join('');
-  return <div role="status" className="mono small" style={{ color: 'var(--orange)', textAlign: 'center', padding: 24 }}>{s}<span className="sr-only">{label}</span></div>;
+  return <div role="status" style={{ display: 'grid', placeItems: 'center', padding: 40 }}><span className="spinner" /><span className="sr-only">{label}</span></div>;
+}
+
+/** Small bar chart used as a sparkline. */
+export function MiniBars({ values, height = 40 }: { values: number[]; height?: number }) {
+  const max = Math.max(1, ...values);
+  return (
+    <div className="mini-bars" style={{ height }} aria-hidden="true">
+      {values.map((v, i) => (
+        <motion.i key={i} className={v ? '' : 'zero'} style={{ height: `${Math.max(8, (v / max) * 100)}%` }}
+          initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.5, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] }} />
+      ))}
+    </div>
+  );
 }

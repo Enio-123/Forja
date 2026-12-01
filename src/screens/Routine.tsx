@@ -7,7 +7,8 @@ import { CATEGORY_LABEL, GOAL_LABEL, LEVEL_LABEL, PLACE_LABEL, WEEKDAYS_LONG } f
 import { go } from '../lib/router';
 import { errMsg, useStore } from '../lib/store';
 import type { RoutineItem } from '../lib/types';
-import { AsciiAnim, Empty, EMPTY_ART, fade, listItem, Sheet } from '../ui/kit';
+import { Figure } from '../ui/Figure';
+import { Empty, fade, listItem, Sheet } from '../ui/kit';
 
 export const fmtItem = (it: RoutineItem) => `${it.sets} × ${it.reps != null ? `${it.reps} reps` : `${it.seconds}s`}`;
 
@@ -21,7 +22,7 @@ export function RoutineScreen() {
   if (!routine) return (
     <motion.div {...fade} className="stack">
       <h1>Minha rotina</h1>
-      <Empty art={EMPTY_ART} title="Nenhuma rotina" text="Responda algumas perguntas e montamos uma rotina para você." action={<button className="btn btn-primary" onClick={() => go('configurar')}>Montar rotina</button>} />
+      <Empty title="Nenhuma rotina" text="Responda algumas perguntas e montamos uma rotina para você." action={<button className="btn btn-primary" onClick={() => go('configurar')}>Montar rotina</button>} />
     </motion.div>
   );
 
@@ -84,7 +85,7 @@ export function RoutineScreen() {
             if (!ex) return null;
             return (
               <motion.div key={it.exerciseId + i} className="list-item" {...listItem(i)}>
-                <button className="thumb" onClick={() => go('exercicio', ex.id)} aria-label={`Ver ${ex.name}`}><AsciiAnim anim={ex.anim} size={5.4} paused /></button>
+                <button className="thumb" onClick={() => go('exercicio', ex.id)} aria-label={`Ver ${ex.name}`}><Figure exerciseId={ex.id} size={62} playing={false} ghost={false} /></button>
                 <button className="grow" style={{ textAlign: 'left' }} onClick={() => go('exercicio', ex.id)}>
                   <div className="row between"><h3>{ex.name}</h3><span className="tag">{CATEGORY_LABEL[ex.category]}</span></div>
                   <div className="meta"><span>{fmtItem(it)}</span><span><Timer size={14} /> {it.restSec}s descanso</span></div>
@@ -111,7 +112,7 @@ export function RoutineScreen() {
                 </div>
               ) : opts.length ? opts.map((o) => (
                 <button key={o.id} className="list-item" onClick={() => doSwap(swap, o.id)}>
-                  <div className="thumb"><AsciiAnim anim={o.anim} size={5.4} paused /></div>
+                  <div className="thumb"><Figure exerciseId={o.id} size={62} playing={false} ghost={false} /></div>
                   <div className="grow"><h3>{o.name}</h3><div className="muted small">{o.description}</div></div>
                 </button>
               )) : <p className="muted">Não há outra opção compatível com seu local, equipamentos e limitações.</p>}

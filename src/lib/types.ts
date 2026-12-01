@@ -26,7 +26,7 @@ export interface Exercise {
   description: string;
   steps: string[];
   tip: string;
-  anim: string;              // key into ASCII animation table
+  anim: string;              // legacy key; the illustration comes from EXERCISE_FIGURE
 }
 
 export interface Profile {

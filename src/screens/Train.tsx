@@ -1,14 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronLeft, ChevronRight, Pause, Play, Plus, SkipForward, Square, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Pause, Play, Plus, SkipForward, Square, Trophy, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getExercise } from '../data/exercises';
-import { asciiBar } from '../data/ascii';
 import { cryptoId, programWeek, progressed } from '../lib/generator';
 import { go } from '../lib/router';
 import { fmtClock, fmtDuration, lastSetsFor } from '../lib/stats';
 import { errMsg, useStore } from '../lib/store';
 import type { ExerciseLog, RoutineDay, Session, SetLog } from '../lib/types';
-import { AsciiAnim, Bar, Empty, EMPTY_ART, Sheet } from '../ui/kit';
+import { Figure } from '../ui/Figure';
+import { Bar, Empty, Ring, Sheet } from '../ui/kit';
 
 const KEY = 'forja:treino-atual';
 interface Live { dayKey: string; routineId: string; startedAt: string; activeSec: number; ex: number; logs: ExerciseLog[]; }
@@ -27,7 +27,7 @@ export function Train({ dayKey }: { dayKey: string }) {
   const { data } = useStore();
   const routine = data!.routine;
   const day = routine?.days.find((d) => d.key === dayKey);
-  if (!routine || !day) return <div className="main"><Empty art={EMPTY_ART} title="Treino não encontrado" text="Monte ou atualize sua rotina primeiro." action={<button className="btn btn-primary" onClick={() => go('rotina')}>Ver rotina</button>} /></div>;
+  if (!routine || !day) return <div className="main"><Empty title="Treino não encontrado" text="Monte ou atualize sua rotina primeiro." action={<button className="btn btn-primary" onClick={() => go('rotina')}>Ver rotina</button>} /></div>;
   return <TrainRun day={{ ...day, items: day.items.map((i) => progressed(i, programWeek(routine))) }} routineId={routine.id} />;
 }
 
@@ -145,8 +145,8 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
 
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div key={live.ex} className="stack" style={{ gap: 14 }} initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-          <button className="ascii-box" style={{ height: 190 }} onClick={() => go('exercicio', ex.id)} aria-label={`Ver instruções de ${ex.name}`}>
-            <AsciiAnim anim={ex.anim} size={17} paused={paused} />
+          <button className="fig-stage" style={{ height: 210 }} onClick={() => go('exercicio', ex.id)} aria-label={`Ver instruções de ${ex.name}`}>
+            <Figure exerciseId={ex.id} size={200} playing={!paused} />
           </button>
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <div>
@@ -201,8 +201,7 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
           <motion.div className="overlay" style={{ alignItems: 'center' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="stack" style={{ alignItems: 'center', gap: 18 }}>
               <span className="muted">{ex.name} · série {work.set + 1}</span>
-              <div className="big-timer" aria-live="polite">{work.left}</div>
-              <div className="mono accent" aria-hidden="true">{asciiBar(1 - work.left / work.total, 18)}</div>
+              <Ring value={1 - work.left / work.total} size={200} stroke={10} smooth><div className="big-timer" aria-live="polite">{work.left}</div></Ring>
               <div className="row">
                 <button className="btn btn-ghost" onClick={() => setPaused(!paused)}>{paused ? <Play size={18} /> : <Pause size={18} />} {paused ? 'Continuar' : 'Pausar'}</button>
                 <button className="btn btn-white" onClick={() => { completeSet(live.ex, work.set); setWork(null); }}><Check size={18} /> Concluir</button>
@@ -214,8 +213,7 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
           <motion.div className="overlay" style={{ alignItems: 'center' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="stack" style={{ alignItems: 'center', gap: 18, padding: 20 }}>
               <span className="tiny" style={{ textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--orange-hi)' }}>Descanso</span>
-              <div className="big-timer" aria-live="polite">{fmtClock(rest.left)}</div>
-              <div className="mono accent" aria-hidden="true">{asciiBar(1 - rest.left / rest.total, 18)}</div>
+              <Ring value={1 - rest.left / rest.total} size={200} stroke={10} smooth><div className="big-timer" style={{ fontSize: 52 }} aria-live="polite">{fmtClock(rest.left)}</div></Ring>
               <span className="muted small">A seguir: {getExercise(day.items[live.ex].exerciseId)?.name}{nextSet >= 0 ? `, série ${nextSet + 1}` : ''}</span>
               <div className="row">
                 <button className="btn btn-ghost" onClick={() => setRest({ left: rest.left + 15, total: rest.total + 15 })}><Plus size={16} /> 15s</button>
@@ -256,12 +254,6 @@ function toNum(v: string, max: number, decimal = false): number | null {
   return Math.min(max, Math.max(0, n));
 }
 
-const TROPHY = `   ╭─────╮
- ╭─┤ ▓▓▓ ├─╮
- ╰─┤ ▓▓▓ ├─╯
-   ╰──┬──╯
-    ══╧══`;
-
 const EFFORT = ['Muito leve', 'Leve', 'Moderado', 'Difícil', 'Máximo'];
 
 function Done({ session, day }: { session: Session; day: RoutineDay }) {
@@ -275,7 +267,7 @@ function Done({ session, day }: { session: Session; day: RoutineDay }) {
   return (
     <div className="train" style={{ justifyContent: 'center' }}>
       <motion.div className="stack" style={{ alignItems: 'center', textAlign: 'center', gap: 16 }} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-        <motion.div className="ascii" style={{ fontSize: 16 }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} aria-hidden="true">{TROPHY}</motion.div>
+        <motion.div className="trophy" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 16 }} aria-hidden="true"><Trophy size={40} /></motion.div>
         <h1>Treino concluído</h1>
         <p className="muted">Treino {day.key} · {day.title}</p>
       </motion.div>

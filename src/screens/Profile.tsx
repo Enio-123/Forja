@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Camera, ChevronRight, Crown, Download, KeyRound, LogOut, RefreshCw, Trash2 } from 'lucide-react';
+import { BarChart3, Camera, ChevronRight, Crown, Download, KeyRound, LogOut, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { GOAL_LABEL, LEVEL_LABEL, PLACE_LABEL, PREFS, RESTRICTIONS, WEEKDAYS } from '../lib/labels';
@@ -92,7 +92,7 @@ export function ProfileScreen() {
             <ChevronRight size={18} className="faint" />
           </button>
           <button className="list-item" onClick={() => go('evolucao')}>
-            <span className="thumb" style={{ width: 44, height: 44, borderRadius: 14 }}><span className="mono accent">▁▃▇</span></span>
+            <span className="thumb" style={{ width: 44, height: 44, borderRadius: 14 }}><BarChart3 size={20} className="accent" /></span>
             <span className="grow"><h3>Histórico</h3><span className="muted small">{data!.sessions.length} treinos registrados</span></span>
             <ChevronRight size={18} className="faint" />
           </button>

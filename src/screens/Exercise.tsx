@@ -7,7 +7,9 @@ import { CATEGORY_LABEL, EQUIPS, LEVEL_LABEL } from '../lib/labels';
 import { back, go } from '../lib/router';
 import { useStore } from '../lib/store';
 import type { Category } from '../lib/types';
-import { AsciiAnim, BarChart, Empty, EMPTY_ART, fade, listItem } from '../ui/kit';
+import { BodyMap } from '../ui/BodyMap';
+import { Figure } from '../ui/Figure';
+import { BarChart, Empty, fade, listItem } from '../ui/kit';
 
 const EQUIP_LABEL = Object.fromEntries(EQUIPS.map((e) => [e.id, e.t])) as Record<string, string>;
 const LEVEL_TAG = { iniciante: 'tag orange', intermediario: 'tag outline', avancado: 'tag' } as const;
@@ -28,7 +30,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       });
   }, [data, ex]);
 
-  if (!ex) return <Empty art={EMPTY_ART} title="Exercício não encontrado" text="Ele pode ter sido removido." action={<button className="btn btn-ghost" onClick={() => go('rotina')}>Voltar</button>} />;
+  if (!ex) return <Empty title="Exercício não encontrado" text="Ele pode ter sido removido." action={<button className="btn btn-ghost" onClick={() => go('rotina')}>Voltar</button>} />;
   const locked = ex.premium && !premium;
   const usesKg = ex.mode === 'reps' && ex.equipment.some((e) => e !== 'nenhum');
 
@@ -38,8 +40,8 @@ export function ExerciseDetail({ id }: { id: string }) {
         <button className="icon-btn" aria-label="Voltar" onClick={() => back('rotina')}><ArrowLeft size={20} /></button>
         <span className={LEVEL_TAG[ex.level]}>{LEVEL_LABEL[ex.level]}</span>
       </div>
-      <div className="ascii-box" style={{ height: 230, position: 'relative' }}>
-        <AsciiAnim anim={ex.anim} size={20} paused={!playing} />
+      <div className="fig-stage" style={{ height: 270, position: 'relative' }}>
+        <Figure exerciseId={ex.id} size={260} playing={playing} />
         <button className="icon-btn" style={{ position: 'absolute', left: 12, bottom: 12, width: 40, height: 40 }} onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pausar demonstração' : 'Reproduzir demonstração'}>
           {playing ? <Pause size={16} /> : <Play size={16} />}
         </button>
@@ -65,7 +67,8 @@ export function ExerciseDetail({ id }: { id: string }) {
       </section>
       <section className="glass card stack" style={{ gap: 10 }}>
         <div className="row" style={{ gap: 8 }}><Target size={16} className="accent" /><h3>Músculos trabalhados</h3></div>
-        <div className="chips wrap">{ex.muscles.map((m, i) => <span key={m} className={i === 0 ? 'tag orange' : 'tag'}>{MUSCLE_LABEL[m]}</span>)}</div>
+        <BodyMap muscles={ex.muscles} />
+        <div className="chips wrap" style={{ justifyContent: 'center' }}>{ex.muscles.map((m, i) => <span key={m} className={i === 0 ? 'tag orange' : 'tag'}>{MUSCLE_LABEL[m]}{i === 0 ? ' · principal' : ''}</span>)}</div>
       </section>
       <section className="glass card stack" style={{ gap: 12 }}>
         <h3>Meu progresso</h3>
@@ -101,7 +104,7 @@ export function Library() {
       <div className="stack" style={{ gap: 10 }}>
         {list.map((e, i) => (
           <motion.button key={e.id} className="list-item" onClick={() => go('exercicio', e.id)} {...listItem(Math.min(i, 10))}>
-            <div className="thumb"><AsciiAnim anim={e.anim} size={5.4} paused /></div>
+            <div className="thumb"><Figure exerciseId={e.id} size={62} playing={false} ghost={false} /></div>
             <div className="grow">
               <div className="row between"><h3>{e.name}</h3>{e.premium && !premium ? <Lock size={15} className="faint" /> : <span className={LEVEL_TAG[e.level]}>{LEVEL_LABEL[e.level]}</span>}</div>
               <div className="meta"><span>{CATEGORY_LABEL[e.category]}</span><span>{e.muscles.slice(0, 2).map((m) => MUSCLE_LABEL[m]).join(', ')}</span></div>

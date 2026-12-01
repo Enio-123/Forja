@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
 import { Clock, Crown, Dumbbell, Flame, Play, Repeat } from 'lucide-react';
 import { getExercise } from '../data/exercises';
-import { sparkline } from '../data/ascii';
 import { firstName, greeting, WEEKDAYS, WEEKDAYS_LONG } from '../lib/labels';
 import { go } from '../lib/router';
 import { nextWorkout } from '../lib/schedule';
 import { doneWeekdays, fmtDuration, sameDay, startOfWeek, totals, weeklyCounts, weekStreak, sessionsBetween } from '../lib/stats';
 import { useStore } from '../lib/store';
-import { AsciiAnim, Empty, EMPTY_ART, fade, listItem, Ring } from '../ui/kit';
+import { Figure } from '../ui/Figure';
+import { Empty, fade, listItem, MiniBars, Ring } from '../ui/kit';
 import { Avatar } from './Profile';
 
 export function Home() {
@@ -66,7 +66,7 @@ export function Home() {
                   <h2 style={{ fontSize: 22 }}>Treino {nxt.day.key} · {nxt.day.title}</h2>
                   <span className="muted small">{nxt.day.focus}</span>
                 </div>
-                <AsciiAnim anim={getExercise(nxt.day.items[0]?.exerciseId ?? '')?.anim ?? 'agachar'} size={8} />
+                <Figure exerciseId={nxt.day.items[0]?.exerciseId ?? 'agachamento-livre'} size={92} ghost={false} />
               </div>
               <div className="meta" style={{ marginTop: 14 }}>
                 <span><Clock size={15} /> {nxt.day.estMinutes} min</span>
@@ -78,7 +78,7 @@ export function Home() {
               </button>
             </motion.section>
           ) : (
-            <Empty art={EMPTY_ART} title="Sem rotina ainda" text="Responda algumas perguntas e montamos sua rotina." action={<button className="btn btn-primary" onClick={() => go('configurar')}>Montar rotina</button>} />
+            <Empty title="Sem rotina ainda" text="Responda algumas perguntas e montamos sua rotina." action={<button className="btn btn-primary" onClick={() => go('configurar')}>Montar rotina</button>} />
           )}
 
           <motion.section className="grid3" {...listItem(1)}>
@@ -103,7 +103,7 @@ export function Home() {
           <motion.button className="glass card stack" style={{ textAlign: 'left', gap: 10 }} onClick={() => go('evolucao')} {...listItem(2)}>
             <div className="row between"><h3>Evolução</h3><span className="small accent">Ver tudo</span></div>
             {sessions.length ? <>
-              <div className="spark" style={{ fontSize: 26 }} aria-hidden="true">{sparkline(weekly.map((w) => w.count))}</div>
+              <MiniBars values={weekly.map((w) => w.count)} />
               <div className="row between small muted"><span>Treinos por semana, últimas 8</span><span>{streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
             </> : <p className="muted small">Seu gráfico aparece aqui depois do primeiro treino.</p>}
           </motion.button>
@@ -117,7 +117,7 @@ export function Home() {
                   if (!ex) return null;
                   return (
                     <motion.button key={it.exerciseId} className="glass" style={{ width: 168, flex: 'none', padding: 12, textAlign: 'left', borderRadius: 22 }} onClick={() => go('exercicio', ex.id)} {...listItem(i)}>
-                      <div className="ascii-box" style={{ height: 104, padding: 6 }}><AsciiAnim anim={ex.anim} size={8} /></div>
+                      <div className="fig-stage" style={{ height: 112 }}><Figure exerciseId={ex.id} size={108} /></div>
                       <div style={{ fontWeight: 600, marginTop: 10, whiteSpace: 'normal', lineHeight: 1.25 }}>{ex.name}</div>
                       <div className="meta"><span>{it.sets} × {it.reps ?? `${it.seconds}s`}</span></div>
                     </motion.button>

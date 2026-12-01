@@ -1,15 +1,9 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check, Minus } from 'lucide-react';
+import { ArrowLeft, Check, Crown, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { back } from '../lib/router';
 import { errMsg, useStore } from '../lib/store';
 import { fade, listItem } from '../ui/kit';
-
-const ART = `╭────────────────────────╮
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  │
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░  │
-│  ▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░  │
-╰────────────────────────╯`;
 
 const ROWS: [string, boolean | string, boolean | string][] = [
   ['Perfil e conta', true, true],
@@ -44,7 +38,7 @@ export function Premium() {
     <motion.div {...fade} className="stack" style={{ gap: 20 }}>
       <div className="row"><button className="icon-btn" aria-label="Voltar" onClick={() => back('perfil')}><ArrowLeft size={20} /></button></div>
       <section className="card-hero stack" style={{ gap: 14, alignItems: 'center', textAlign: 'center', padding: 26 }}>
-        <div className="ascii" style={{ fontSize: 11 }} aria-hidden="true">{ART}</div>
+        <div className="trophy" aria-hidden="true"><Crown size={36} /></div>
         <span className="tiny" style={{ textTransform: 'uppercase', letterSpacing: '0.18em', color: 'var(--orange-hi)' }}>Forja Premium</span>
         <h1>Treino sob medida, análise completa</h1>
         <p className="muted" style={{ maxWidth: 420 }}>Personalização avançada, biblioteca ampliada e todo o seu histórico com comparações e recordes.</p>

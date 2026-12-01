@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
 import { Crown, Download, Lock, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { asciiBar } from '../data/ascii';
 import { getExercise } from '../data/exercises';
 import { cryptoId, MUSCLE_LABEL } from '../lib/generator';
 import { GOAL_LABEL } from '../lib/labels';
@@ -9,7 +8,7 @@ import { go } from '../lib/router';
 import { comparePeriods, fmtDuration, pctChange, personalBests, setsByMuscle, totals, weeklyCounts, weekStreak } from '../lib/stats';
 import { errMsg, useStore } from '../lib/store';
 import type { Session } from '../lib/types';
-import { BarChart, Empty, EMPTY_ART, fade, listItem, Sheet } from '../ui/kit';
+import { Bar, BarChart, Empty, fade, listItem, Sheet } from '../ui/kit';
 
 const FREE_DAYS = 30;
 const PERIODS = [{ d: 30, t: '30 dias' }, { d: 90, t: '3 meses' }, { d: 365, t: '1 ano' }, { d: 0, t: 'Tudo' }];
@@ -56,7 +55,7 @@ export function Evolution() {
   if (!sessions.length) return (
     <motion.div {...fade} className="stack" style={{ gap: 18 }}>
       <h1>Evolução</h1>
-      <Empty art={EMPTY_ART} title="Nenhum treino ainda" text="Conclua seu primeiro treino para começar a acompanhar frequência, tempo e cargas." action={<button className="btn btn-primary" onClick={() => go('inicio')}>Ir para o treino de hoje</button>} />
+      <Empty title="Nenhum treino ainda" text="Conclua seu primeiro treino para começar a acompanhar frequência, tempo e cargas." action={<button className="btn btn-primary" onClick={() => go('inicio')}>Ir para o treino de hoje</button>} />
       <WeightCard body={body} onAdd={() => setWeightOpen(true)} onDelete={async (id) => { try { await deleteBody(id); } catch (e) { notify(errMsg(e)); } }} goal={profile.goal ? GOAL_LABEL[profile.goal] : null} />
       <WeightSheet open={weightOpen} onClose={() => setWeightOpen(false)} onSave={addBody} />
     </motion.div>
@@ -121,7 +120,7 @@ export function Evolution() {
               {muscles.length ? muscles.map((m) => (
                 <div key={m.muscle} className="row small" style={{ gap: 10 }}>
                   <span style={{ width: 92 }} className="muted">{MUSCLE_LABEL[m.muscle]}</span>
-                  <span className="mono accent grow" aria-hidden="true" style={{ overflow: 'hidden' }}>{asciiBar(m.sets / maxMuscle, 16)}</span>
+                  <span className="grow"><Bar value={m.sets / maxMuscle} /></span>
                   <span className="num">{m.sets}</span>
                 </div>
               )) : <p className="muted small">Sem séries no período.</p>}

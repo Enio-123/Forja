@@ -57,6 +57,7 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   // exercise detail
   await p.getByRole('button', { name: /^Ver / }).first().click();
   await p.getByText('Como fazer').waitFor(); await p.waitForTimeout(400); await shot('08-exercicio');
+  await p.mouse.move(195, 400); await p.mouse.wheel(0, 700); await p.waitForTimeout(600); await shot('08b-musculos'); await p.mouse.wheel(0, -2000);
   await p.getByRole('button', { name: 'Voltar' }).click();
   // home
   await p.getByRole('button', { name: 'Início' }).click();

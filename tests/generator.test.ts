@@ -1,25 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES, getExercise } from '../src/data/exercises';
-import { ANIMS } from '../src/data/ascii';
+import { EXERCISE_FIGURE, FIGURES, makeOffsets, place, solve, viewBoxFor } from '../src/data/figures';
 import { dayMinutes, eligible, generateRoutine, progressed } from '../src/lib/generator';
 import type { RoutineInputs } from '../src/lib/types';
 
 const base: RoutineInputs = { goal: 'hipertrofia', level: 'intermediario', days: [1, 3, 5], minutes: 45, place: 'academia', equipment: ['halteres', 'banco', 'barra', 'maquinas', 'barra_fixa', 'kettlebell', 'elastico', 'corda'], prefs: [], restrictions: [], advanced: false, focus: [] };
 
 describe('biblioteca', () => {
-  it('tem ids únicos, animação existente e conteúdo completo', () => {
+  it('tem ids únicos, ilustração existente e conteúdo completo', () => {
     expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length);
     for (const e of EXERCISES) {
-      expect(ANIMS[e.anim], e.id).toBeDefined();
+      expect(FIGURES[EXERCISE_FIGURE[e.id]], e.id).toBeDefined();
       expect(e.steps.length).toBeGreaterThan(1);
       expect(e.muscles.length).toBeGreaterThan(0);
       expect(e.description.length).toBeGreaterThan(20);
     }
   });
-  it('frames de cada animação têm a mesma altura', () => {
-    for (const [k, frames] of Object.entries(ANIMS)) {
-      const h = frames.map((f) => f.split('\n').length);
-      expect(new Set(h).size, k).toBe(1);
+  it('cada ilustração tem quadros válidos dentro da área visível', () => {
+    for (const [k, anim] of Object.entries(FIGURES)) {
+      expect(anim.frames.length, k).toBeGreaterThan(0);
+      const offs = makeOffsets(anim);
+      const vb = viewBoxFor(anim, offs);
+      expect(Number.isFinite(vb.size) && vb.size > 0, k).toBe(true);
+      for (const f of anim.frames) {
+        const sj = solve(f);
+        const j = place(sj, offs(f, sj));
+        for (const q of [j.head, j.neck, j.hip, j.w1, j.w2, j.f1, j.f2]) {
+          expect(Number.isFinite(q[0]) && Number.isFinite(q[1]), k).toBe(true);
+          expect(q[0] >= vb.x - 1 && q[0] <= vb.x + vb.size + 1, k).toBe(true);
+          expect(q[1] >= vb.y - 1 && q[1] <= vb.y + vb.size + 1, k).toBe(true);
+        }
+      }
     }
   });
 });

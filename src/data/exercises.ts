@@ -371,12 +371,12 @@ const list: E[] = [
     tip: 'Acompanhe com a respiração.'
   },
   {
-    id: 'mobilidade-quadril', name: 'Mobilidade de quadril 90/90', category: 'mobilidade', pattern: 'mobilidade',
-    muscles: ['gluteos'], equipment: ['nenhum'], places: ALL, level: 'iniciante',
-    mode: 'tempo', stress: [], anim: 'mobilidade',
-    description: 'Sentado com as pernas em 90 graus, gire o quadril de um lado para o outro.',
-    steps: ['Sente com as duas pernas dobradas a 90 graus para o mesmo lado.', 'Gire os joelhos para o outro lado.', 'Mantenha o tronco alto.'],
-    tip: 'Use as mãos no chão para apoio.'
+    id: 'mobilidade-quadril', name: 'Alongamento do quadril ajoelhado', category: 'mobilidade', pattern: 'mobilidade',
+    muscles: ['gluteos', 'quadriceps'], equipment: ['nenhum'], places: ALL, level: 'iniciante',
+    mode: 'tempo', stress: ['joelho'], anim: 'mobilidade',
+    description: 'Ajoelhado em posição de avanço, leve o quadril à frente para alongar a frente da coxa e do quadril.',
+    steps: ['Apoie um joelho no chão e o outro pé à frente.', 'Contraia o glúteo da perna de trás.', 'Leve o quadril à frente devagar, tronco alto. Troque de lado na metade.'],
+    tip: 'Use uma toalha dobrada sob o joelho.'
   },
   {
     id: 'alongamento-peito', name: 'Abertura torácica', category: 'mobilidade', pattern: 'mobilidade',

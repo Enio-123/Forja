@@ -3,15 +3,10 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { validateCredentials } from '../lib/backend';
 import { errMsg, useStore } from '../lib/store';
+import { Figure } from '../ui/Figure';
 import { fade, Wordmark } from '../ui/kit';
 
 type Mode = 'entrar' | 'criar' | 'esqueci';
-
-const HERO = `╭──────────────────────╮
-│  ▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░  │
-│  ▓▓▓▓▓▓▓▓░░░░░░░░░░  │
-│  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░  │
-╰──────────────────────╯`;
 
 export function Auth() {
   const [mode, setMode] = useState<Mode>('entrar');
@@ -51,7 +46,7 @@ export function Auth() {
     <motion.div {...fade} style={{ minHeight: '100%', display: 'grid', placeItems: 'center', padding: '32px 18px' }}>
       <div style={{ width: '100%', maxWidth: 420 }} className="stack">
         <Wordmark />
-        <div className="ascii" style={{ fontSize: 12, margin: '18px 0 4px' }} aria-hidden="true">{HERO}</div>
+        <div className="fig-stage" style={{ height: 170, margin: '14px 0 4px' }}><Figure exerciseId="agachamento-goblet" size={160} /></div>
         <h1>{mode === 'criar' ? 'Crie sua conta' : mode === 'esqueci' ? 'Recuperar senha' : 'Bem-vindo de volta'}</h1>
         <p className="muted">{mode === 'criar' ? 'Sua rotina personalizada fica pronta em menos de um minuto.' : mode === 'esqueci' ? 'Enviamos um link para você criar uma nova senha.' : 'Entre para ver o treino de hoje.'}</p>
 

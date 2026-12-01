@@ -152,10 +152,10 @@ function Building() {
       <div className="stack" style={{ alignItems: 'center', gap: 22 }}>
         <Activity size={30} className="accent" />
         <h2>Montando sua rotina</h2>
-        <div className="mono small" style={{ display: 'grid', gap: 8 }}>
+        <div className="small" style={{ display: 'grid', gap: 12, width: 260 }}>
           {lines.map((l, i) => (
-            <motion.div key={l} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 * i }}>
-              <span className="accent">{'▓'.repeat(3 + i * 3)}</span><span className="faint">{'░'.repeat(12 - i * 3)}</span>  <span className="muted">{l}</span>
+            <motion.div key={l} className="stack" style={{ gap: 6 }} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.25 * i }}>
+              <span className="muted">{l}</span><Bar value={1} delay={0.25 * i} />
             </motion.div>
           ))}
         </div>

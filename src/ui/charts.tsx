@@ -206,8 +206,7 @@ export function ColumnChart({ data, fmt, short = fmtNum, label, height = 168, he
           ))}
           {data.map((d, i) => (
             <g key={i}>
-              <motion.path d={col(i)} className={`chart-col${active === i ? ' on' : ''}`} style={{ originY: 1, transformBox: 'fill-box' }}
-                initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.55, delay: 0.03 * i, ease: [0.22, 1, 0.36, 1] }} />
+              <path d={col(i)} className={`chart-col${active === i ? ' on' : ''}${reduce ? '' : ' grow'}`} style={{ animationDelay: `${30 * i}ms` }} />
               {(i % every === (n - 1) % every) && <text x={cx(i)} y={height - 6} className="chart-tick" textAnchor="middle">{d.label}</text>}
               <rect x={cx(i) - slot / 2} y={padT - 8} width={slot} height={plotH + 8} fill="transparent"
                 onPointerEnter={() => setActive(i)} onPointerDown={() => setActive(i)} />

@@ -277,6 +277,9 @@ textarea.input { height: auto; min-height: 90px; padding: 14px 16px; resize: ver
 .chart-cross { stroke: var(--line-strong); stroke-width: 1; shape-rendering: crispEdges; }
 .chart-col { fill: var(--chart); transition: fill 0.15s; }
 .chart-col.on { fill: var(--orange-hi); }
+/* columns grow from the baseline: the origin is the bottom of each column's own box */
+.chart-col.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: chart-grow 0.55s var(--ease) both; }
+@keyframes chart-grow { from { transform: scaleY(0); } }
 .chart-tip {
   position: absolute; transform: translateX(-50%); pointer-events: none; z-index: 2; white-space: nowrap;
   display: grid; gap: 1px; padding: 6px 10px; border-radius: 10px; background: #231b16; border: 1px solid var(--line-strong);

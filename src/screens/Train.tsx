@@ -133,7 +133,7 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
         <button className="icon-btn" aria-label="Encerrar treino" onClick={() => setConfirmEnd(true)}><X size={20} /></button>
         <div style={{ textAlign: 'center' }}>
           <div className="tiny muted">Treino {day.key} · {day.title}</div>
-          <div className="mono num" style={{ fontSize: 18, fontWeight: 700 }} aria-label="Tempo de treino">{fmtClock(live.activeSec)}</div>
+          <div className="num" style={{ fontSize: 18, fontWeight: 700 }} aria-label="Tempo de treino">{fmtClock(live.activeSec)}</div>
         </div>
         <button className="icon-btn" aria-label={paused ? 'Continuar' : 'Pausar'} onClick={() => setPaused(!paused)}>{paused ? <Play size={18} /> : <Pause size={18} />}</button>
       </header>
@@ -145,8 +145,8 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
 
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div key={live.ex} className="stack" style={{ gap: 14 }} initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-          <button className="fig-stage" style={{ height: 210 }} onClick={() => go('exercicio', ex.id)} aria-label={`Ver instruções de ${ex.name}`}>
-            <Figure exerciseId={ex.id} size={200} playing={!paused} />
+          <button className="fig-stage" style={{ height: 250 }} onClick={() => go('exercicio', ex.id)} aria-label={`Ver instruções de ${ex.name}`}>
+            <Figure exerciseId={ex.id} fill playing={!paused} />
           </button>
           <div className="row between" style={{ alignItems: 'flex-start' }}>
             <div>
@@ -226,7 +226,7 @@ function TrainRun({ day, routineId }: { day: RoutineDay; routineId: string }) {
           <motion.div className="overlay" style={{ alignItems: 'center' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="stack" style={{ alignItems: 'center', gap: 16 }}>
               <h2>Treino pausado</h2>
-              <span className="mono num muted">{fmtClock(live.activeSec)}</span>
+              <span className="num muted">{fmtClock(live.activeSec)}</span>
               <button className="btn btn-primary" onClick={() => setPaused(false)}><Play size={18} fill="currentColor" /> Continuar</button>
             </div>
           </motion.div>

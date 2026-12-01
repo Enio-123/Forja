@@ -35,6 +35,72 @@ export function weeklyCounts(list: Session[], weeks: number, now = new Date()) {
   return out;
 }
 
+export interface WeekStat { start: number; label: string; sessions: number; sets: number; minutes: number; volumeKg: number; }
+
+/** Totals per week (domingo a sábado) for the last `weeks` weeks, oldest first. */
+export function weeklyStats(list: Session[], weeks: number, now = new Date()): WeekStat[] {
+  const first = startOfWeek(now);
+  const out: WeekStat[] = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const from = new Date(first.getFullYear(), first.getMonth(), first.getDate() - 7 * i);
+    const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7);
+    const t = totals(sessionsBetween(list, from, to));
+    out.push({
+      start: from.getTime(), label: `${String(from.getDate()).padStart(2, '0')}/${String(from.getMonth() + 1).padStart(2, '0')}`,
+      sessions: t.sessions, sets: t.sets, minutes: Math.round(t.activeSec / 60), volumeKg: t.volumeKg
+    });
+  }
+  return out;
+}
+
+/** Weeks needed to cover a period in days (0 = everything since the first session), at least 4. */
+export function weeksFor(days: number, list: Session[], now = new Date()): number {
+  if (days) return Math.max(4, Math.ceil(days / 7));
+  const firstAt = list.reduce((m, s) => Math.min(m, new Date(s.startedAt).getTime()), now.getTime());
+  return Math.min(104, Math.max(4, Math.ceil((startOfWeek(now).getTime() - startOfWeek(new Date(firstAt)).getTime()) / (7 * DAY)) + 1));
+}
+
+export type ProgressMetric = 'kg' | 'reps' | 's';
+export interface ProgressPoint { t: number; value: number; reps: number | null; }
+
+/**
+ * Best set of an exercise in each session, oldest first. Timed exercises use the
+ * longest hold; the others use the heaviest load when loads were logged, otherwise
+ * the most repetitions. Metrics are never mixed in one series.
+ */
+export function exerciseProgress(list: Session[], exerciseId: string, timed: boolean): { metric: ProgressMetric; points: ProgressPoint[] } {
+  const rows = list
+    .map((s) => ({ t: new Date(s.startedAt).getTime(), sets: s.exercises.find((e) => e.exerciseId === exerciseId)?.sets.filter((x) => x.done) ?? [] }))
+    .filter((r) => r.sets.length)
+    .sort((a, b) => a.t - b.t);
+  if (timed) {
+    return { metric: 's', points: rows.map((r) => ({ t: r.t, value: Math.max(...r.sets.map((x) => x.seconds ?? 0)), reps: null })).filter((p) => p.value > 0) };
+  }
+  if (rows.some((r) => r.sets.some((x) => (x.kg ?? 0) > 0))) {
+    const points: ProgressPoint[] = [];
+    for (const r of rows) {
+      let best: SetLike | null = null;
+      for (const x of r.sets) if ((x.kg ?? 0) > 0 && (!best || x.kg! > best.kg! || (x.kg === best.kg && (x.reps ?? 0) > (best.reps ?? 0)))) best = x;
+      if (best) points.push({ t: r.t, value: best.kg!, reps: best.reps });
+    }
+    return { metric: 'kg', points };
+  }
+  return { metric: 'reps', points: rows.map((r) => ({ t: r.t, value: Math.max(...r.sets.map((x) => x.reps ?? 0)), reps: null })).filter((p) => p.value > 0) };
+}
+type SetLike = { kg: number | null; reps: number | null };
+
+/** Exercises with at least two sessions of progress in the list, most practised first. */
+export function progressByExercise(list: Session[], timedIds: Set<string>, limit = 5) {
+  const ids = new Map<string, number>();
+  for (const s of list) for (const e of s.exercises) if (e.sets.some((x) => x.done)) ids.set(e.exerciseId, (ids.get(e.exerciseId) ?? 0) + 1);
+  return [...ids.entries()]
+    .filter(([, n]) => n >= 2)
+    .map(([id]) => ({ id, ...exerciseProgress(list, id, timedIds.has(id)) }))
+    .filter((p) => p.points.length >= 2)
+    .sort((a, b) => b.points.length - a.points.length || b.points[b.points.length - 1].t - a.points[a.points.length - 1].t)
+    .slice(0, limit);
+}
+
 /** Days of the current week that had a session (0 = domingo). */
 export function doneWeekdays(list: Session[], now = new Date()): Set<number> {
   const from = startOfWeek(now);

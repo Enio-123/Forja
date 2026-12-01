@@ -65,6 +65,7 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   // train
   await p.getByRole('button', { name: 'Treinar', exact: true }).click();
   await p.getByText(/Exercício 1 de/).waitFor(); await p.waitForTimeout(400); await shot('10-treino');
+  const firstEx = (await p.locator('button.fig-stage').getAttribute('aria-label')).replace('Ver instruções de ', '');
   const total = parseInt((await p.getByText(/Exercício 1 de/).textContent()).match(/de (\d+)/)[1]);
   // first exercise: enter load if there is a kg field
   const kg = p.getByLabel('Carga da série 1');
@@ -88,12 +89,40 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   await p.getByRole('button', { name: 'Ver evolução' }).click();
   await p.waitForTimeout(900); await shot('14-evolucao');
   ok(await p.getByRole('heading', { name: /^Treino [A-F] ·/ }).count() === 1, 'treino aparece no histórico');
+  ok(await p.getByRole('figure', { name: 'Treinos por semana' }).locator('svg path.chart-col').count() >= 1, 'gráfico de frequência desenhado');
+  { // touch/hover readout on the weekly chart
+    const fig = p.getByRole('figure', { name: 'Treinos por semana' }); const bb = await fig.boundingBox();
+    await p.mouse.move(bb.x + bb.width - 14, bb.y + bb.height / 2); await p.waitForTimeout(250);
+    ok(/1 treino/.test(await fig.locator('.chart-tip').innerText()), 'leitura do gráfico ao tocar');
+    await p.mouse.move(5, 5);
+  }
   // weight
   await p.getByRole('button', { name: 'Registrar' }).click();
   await p.getByLabel('Peso (kg)').fill('72,4');
   await p.getByRole('button', { name: 'Salvar' }).click();
   await p.getByText('72,4 kg').first().waitFor();
   ok(true, 'peso registrado');
+  await p.getByRole('button', { name: 'Registrar' }).click();
+  await p.getByLabel('Peso (kg)').fill('71,9');
+  await p.getByLabel('Data').fill(new Date(Date.now() + 86400000).toLocaleDateString('sv-SE'));
+  await p.getByRole('button', { name: 'Salvar' }).click();
+  ok(await p.getByText('Escolha uma data até hoje.').isVisible(), 'data futura recusada');
+  await p.getByLabel('Data').fill(new Date(Date.now() - 7 * 86400000).toLocaleDateString('sv-SE'));
+  await p.getByRole('button', { name: 'Salvar' }).click();
+  await p.getByRole('figure', { name: 'Peso corporal ao longo do tempo' }).waitFor();
+  ok(await p.getByRole('figure', { name: 'Peso corporal ao longo do tempo' }).locator('circle.chart-dot').count() === 2, 'gráfico de peso com os dois registros');
+  await shot('14b-peso');
+  // the exercise trained first now shows its progress as a chart
+  await p.getByRole('button', { name: 'Rotina', exact: true }).click(); await p.waitForTimeout(500);
+  for (const tab of await p.getByRole('tab').all()) { // open the day that has it
+    await tab.click(); await p.waitForTimeout(350);
+    if (await p.getByRole('button', { name: `Ver ${firstEx}` }).count()) break;
+  }
+  await p.getByRole('button', { name: `Ver ${firstEx}` }).first().click();
+  await p.getByText('Meu progresso').waitFor();
+  ok(await p.getByRole('figure', { name: new RegExp(`em cada treino de ${firstEx}`) }).count() === 1, 'progresso do exercício em gráfico');
+  await p.getByRole('button', { name: 'Voltar' }).click(); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: 'Evolução', exact: true }).click(); await p.waitForTimeout(500);
   // premium
   await p.getByRole('button', { name: 'Perfil', exact: true }).click(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: /^Assinatura/ }).click();

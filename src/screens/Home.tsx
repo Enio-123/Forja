@@ -66,7 +66,7 @@ export function Home() {
                   <h2 style={{ fontSize: 22 }}>Treino {nxt.day.key} · {nxt.day.title}</h2>
                   <span className="muted small">{nxt.day.focus}</span>
                 </div>
-                <Figure exerciseId={nxt.day.items[0]?.exerciseId ?? 'agachamento-livre'} size={92} ghost={false} />
+                <Figure exerciseId={nxt.day.items[0]?.exerciseId ?? 'agachamento-livre'} size={92} />
               </div>
               <div className="meta" style={{ marginTop: 14 }}>
                 <span><Clock size={15} /> {nxt.day.estMinutes} min</span>
@@ -104,7 +104,7 @@ export function Home() {
             <div className="row between"><h3>Evolução</h3><span className="small accent">Ver tudo</span></div>
             {sessions.length ? <>
               <MiniBars values={weekly.map((w) => w.count)} />
-              <div className="row between small muted"><span>Treinos por semana, últimas 8</span><span>{streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
+              <div className="row between small muted"><span>Treinos por semana</span><span>{streak} {streak === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
             </> : <p className="muted small">Seu gráfico aparece aqui depois do primeiro treino.</p>}
           </motion.button>
 

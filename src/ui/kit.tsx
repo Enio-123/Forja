@@ -15,7 +15,7 @@ export const listItem = (i: number) => ({
   transition: { duration: 0.38, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] }
 });
 
-/** Logo mark: an F built from three ASCII-like progress bars. */
+/** Logo mark: an F built from rounded bars. */
 export function Mark({ size = 36, animate = false }: { size?: number; animate?: boolean }) {
   const bars = [
     { y: 6, w: 28 },
@@ -113,23 +113,6 @@ export function Ring({ value, size = 120, stroke = 10, smooth = false, children 
   );
 }
 
-export function BarChart({ data, unit = '' }: { data: { label: string; value: number }[]; unit?: string }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <div className="chart" role="img" aria-label={data.map((d) => `${d.label}: ${d.value}${unit}`).join(', ')}>
-      {data.map((d, i) => (
-        <div className="col" key={d.label + i}>
-          <div className="track">
-            <motion.div className={`b ${d.value ? '' : 'zero'}`} style={{ height: `${Math.max(3, (d.value / max) * 100)}%` }}
-              initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.6, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] }} />
-          </div>
-          <span className="l" style={{ visibility: data.length > 8 && i % 2 !== (data.length - 1) % 2 ? 'hidden' : 'visible' }}>{d.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function Empty({ icon, title, text, action }: { icon?: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="glass card" style={{ textAlign: 'center', display: 'grid', gap: 12, justifyItems: 'center', padding: 28 }}>
@@ -151,7 +134,7 @@ export function MiniBars({ values, height = 40 }: { values: number[]; height?: n
   return (
     <div className="mini-bars" style={{ height }} aria-hidden="true">
       {values.map((v, i) => (
-        <motion.i key={i} className={v ? '' : 'zero'} style={{ height: `${Math.max(8, (v / max) * 100)}%` }}
+        <motion.i key={i} className={v ? '' : 'zero'} style={{ height: `${(v / max) * 100}%` }}
           initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 0.5, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] }} />
       ))}
     </div>

@@ -1,17 +1,20 @@
 import { motion } from 'framer-motion';
 import { Crown, Download, Lock, Plus, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import { getExercise } from '../data/exercises';
+import { EXERCISES, getExercise } from '../data/exercises';
 import { cryptoId, MUSCLE_LABEL } from '../lib/generator';
 import { GOAL_LABEL } from '../lib/labels';
 import { go } from '../lib/router';
-import { comparePeriods, fmtDuration, pctChange, personalBests, setsByMuscle, totals, weeklyCounts, weekStreak } from '../lib/stats';
+import { comparePeriods, fmtDuration, pctChange, personalBests, progressByExercise, setsByMuscle, totals, weeklyStats, weeksFor, weekStreak } from '../lib/stats';
 import { errMsg, useStore } from '../lib/store';
 import type { Session } from '../lib/types';
-import { Bar, BarChart, Empty, fade, listItem, Sheet } from '../ui/kit';
+import { ColumnChart, fmtKg, LineChart, metricFmt, Sparkline } from '../ui/charts';
+import { Bar, Empty, fade, listItem, Sheet } from '../ui/kit';
 
 const FREE_DAYS = 30;
 const PERIODS = [{ d: 30, t: '30 dias' }, { d: 90, t: '3 meses' }, { d: 365, t: '1 ano' }, { d: 0, t: 'Tudo' }];
+const TIMED = new Set(EXERCISES.filter((e) => e.mode === 'tempo').map((e) => e.id));
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 function Locked({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -36,7 +39,9 @@ export function Evolution() {
     return sessions.filter((s) => new Date(s.startedAt).getTime() >= from);
   }, [sessions, days]);
   const t = totals(visible);
-  const weeks = weeklyCounts(sessions, premium ? 12 : 8);
+  const weekly = useMemo(() => weeklyStats(sessions, weeksFor(days, sessions)), [sessions, days]);
+  const hasVolume = weekly.some((w) => w.volumeKg > 0);
+  const progress = useMemo(() => progressByExercise(visible, TIMED, 5), [visible]);
   const cmp = comparePeriods(sessions, days || 30);
   const muscles = setsByMuscle(visible).slice(0, 8);
   const maxMuscle = Math.max(1, ...muscles.map((m) => m.sets));
@@ -91,8 +96,38 @@ export function Evolution() {
       <div className="desk-grid stack" style={{ gap: 20 }}>
         <div className="stack" style={{ gap: 20 }}>
           <section className="glass card stack" style={{ gap: 14 }}>
-            <div className="row between"><h3>Frequência semanal</h3><span className="tiny muted">treinos por semana</span></div>
-            <BarChart data={weeks.map((w) => ({ label: w.label, value: w.count }))} unit=" treinos" />
+            <div className="chart-head"><h3>Frequência semanal</h3><p className="tiny muted">Treinos por semana</p></div>
+            <ColumnChart data={weekly.map((w) => ({ label: w.label, value: w.sessions, title: `Semana de ${w.label}` }))}
+              fmt={(v) => plural(v, 'treino', 'treinos')} label="Treinos por semana" />
+          </section>
+
+          <section className="glass card stack" style={{ gap: 14 }}>
+            <div className="chart-head"><h3>Volume semanal</h3><p className="tiny muted">Soma de carga × repetições das séries feitas</p></div>
+            {hasVolume ? (
+              <LineChart zero fmt={fmtKg} label="Volume levantado por semana, em kg" head={['Semana', 'Volume']}
+                points={weekly.map((w) => ({ x: w.start, y: w.volumeKg, axis: w.label, label: `Semana de ${w.label}`, note: plural(w.sessions, 'treino', 'treinos') }))} />
+            ) : <p className="muted small">Registre a carga (kg) das séries durante o treino para ver aqui o volume de cada semana.</p>}
+          </section>
+
+          <section className="glass card stack" style={{ gap: 4 }}>
+            <div className="chart-head" style={{ marginBottom: 6 }}><h3>Evolução por exercício</h3><p className="tiny muted">Melhor série de cada treino no período</p></div>
+            {progress.length ? progress.map((p) => {
+              const f = metricFmt(p.metric);
+              const first = p.points[0].value, last = p.points[p.points.length - 1].value, diff = Math.round((last - first) * 10) / 10;
+              return (
+                <button key={p.id} className="prog-row" onClick={() => go('exercicio', p.id)} aria-label={`${getExercise(p.id)?.name ?? p.id}: de ${f(first)} para ${f(last)} em ${plural(p.points.length, 'treino', 'treinos')}`}>
+                  <span className="grow stack" style={{ gap: 2, minWidth: 0 }}>
+                    <span className="small prog-name">{getExercise(p.id)?.name ?? p.id}</span>
+                    <span className="tiny muted num">{f(first)} → {f(last)}</span>
+                  </span>
+                  <Sparkline values={p.points.map((x) => x.value)} />
+                  <span className="prog-delta tiny num" style={{ color: diff > 0 ? 'var(--ok)' : 'var(--muted)' }}>
+                    {diff > 0 ? <TrendingUp size={13} /> : diff < 0 ? <TrendingDown size={13} /> : null}
+                    {diff === 0 ? 'igual' : `${diff > 0 ? '+' : '−'}${f(Math.abs(diff))}`}
+                  </span>
+                </button>
+              );
+            }) : <p className="muted small">Repita um exercício em dois treinos para ver a evolução dele aqui.</p>}
           </section>
 
           {premium ? (
@@ -144,7 +179,7 @@ export function Evolution() {
         <div className="section-head"><h2>Histórico</h2><span className="tiny muted">{visible.length} treinos</span></div>
         {visible.map((s, i) => (
           <motion.button key={s.id} className="list-item" onClick={() => setOpen(s)} {...listItem(Math.min(i, 8))}>
-            <div className="thumb mono" style={{ fontSize: 11, flexDirection: 'column', lineHeight: 1.2 }}>
+            <div className="thumb" style={{ fontSize: 11, flexDirection: 'column', lineHeight: 1.2 }}>
               <span className="accent" style={{ fontSize: 20, fontWeight: 700 }}>{new Date(s.startedAt).getDate()}</span>
               <span className="muted">{new Date(s.startedAt).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span>
             </div>
@@ -170,7 +205,7 @@ export function Evolution() {
               return (
                 <div key={e.exerciseId} className="glass card-tight">
                   <div className="row between"><h3>{ex?.name ?? e.exerciseId}</h3><span className="tiny muted">{done.length}/{e.sets.length}</span></div>
-                  <div className="small muted mono" style={{ marginTop: 4 }}>{done.length ? done.map((x) => (x.seconds != null && x.reps == null ? `${x.seconds}s` : `${x.kg ? x.kg + 'kg×' : ''}${x.reps}`)).join('  ') : 'não feito'}</div>
+                  <div className="small muted num" style={{ marginTop: 4 }}>{done.length ? done.map((x) => (x.seconds != null && x.reps == null ? `${x.seconds}s` : `${x.kg ? x.kg + ' kg × ' : ''}${x.reps}`)).join(' · ') : 'não feito'}</div>
                 </div>
               );
             })}
@@ -184,7 +219,6 @@ export function Evolution() {
 }
 
 function WeightCard({ body, onAdd, onDelete, goal }: { body: { id: string; date: string; weightKg: number }[]; onAdd: () => void; onDelete: (id: string) => void; goal: string | null }) {
-  const lastN = body.slice(-8);
   const first = body[0], last = body[body.length - 1];
   const diff = first && last ? Math.round((last.weightKg - first.weightKg) * 10) / 10 : 0;
   return (
@@ -198,7 +232,8 @@ function WeightCard({ body, onAdd, onDelete, goal }: { body: { id: string; date:
           <span className="ring-label">{last.weightKg.toLocaleString('pt-BR')} kg</span>
           {body.length > 1 && <span className="small muted">{diff > 0 ? '+' : ''}{diff.toLocaleString('pt-BR')} kg desde {new Date(first.date + 'T12:00').toLocaleDateString('pt-BR')}</span>}
         </div>
-        {lastN.length > 1 && <BarChart data={lastN.map((b) => ({ label: b.date.slice(8, 10) + '/' + b.date.slice(5, 7), value: b.weightKg }))} unit=" kg" />}
+        {body.length > 1 && <LineChart endLabel={false} fmt={(v) => `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`} label="Peso corporal ao longo do tempo" head={['Data', 'Peso']}
+          points={body.map((x) => ({ x: new Date(x.date + 'T12:00').getTime(), y: x.weightKg, axis: x.date.slice(8, 10) + '/' + x.date.slice(5, 7), label: new Date(x.date + 'T12:00').toLocaleDateString('pt-BR') }))} />}
         <details><summary className="small muted" style={{ cursor: 'pointer' }}>Registros</summary>
           <div className="stack" style={{ gap: 6, marginTop: 8 }}>{[...body].reverse().map((b) => (
             <div key={b.id} className="row between small"><span>{new Date(b.date + 'T12:00').toLocaleDateString('pt-BR')}</span><span className="row"><strong className="num">{b.weightKg.toLocaleString('pt-BR')} kg</strong><button aria-label="Excluir registro" onClick={() => onDelete(b.id)}><Trash2 size={14} className="faint" /></button></span></div>

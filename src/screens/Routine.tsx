@@ -77,7 +77,7 @@ export function RoutineScreen() {
             <button className="btn btn-primary btn-sm" onClick={() => go('treino', day.key)}><Play size={16} fill="currentColor" /> Treinar</button>
           </div>
           <div className="list-item" style={{ background: 'transparent' }}>
-            <div className="thumb mono accent" style={{ fontSize: 13 }}>5'</div>
+            <div className="thumb accent" aria-hidden="true"><Timer size={20} /></div>
             <div className="grow"><h3>Aquecimento</h3><div className="muted small">5 minutos de movimentos leves: marcha, rotação de braços e quadril.</div></div>
           </div>
           {items.map((it, i) => {
@@ -85,7 +85,7 @@ export function RoutineScreen() {
             if (!ex) return null;
             return (
               <motion.div key={it.exerciseId + i} className="list-item" {...listItem(i)}>
-                <button className="thumb" onClick={() => go('exercicio', ex.id)} aria-label={`Ver ${ex.name}`}><Figure exerciseId={ex.id} size={62} playing={false} ghost={false} /></button>
+                <button className="thumb" onClick={() => go('exercicio', ex.id)} aria-label={`Ver ${ex.name}`}><Figure exerciseId={ex.id} size={62} playing={false} /></button>
                 <button className="grow" style={{ textAlign: 'left' }} onClick={() => go('exercicio', ex.id)}>
                   <div className="row between"><h3>{ex.name}</h3><span className="tag">{CATEGORY_LABEL[ex.category]}</span></div>
                   <div className="meta"><span>{fmtItem(it)}</span><span><Timer size={14} /> {it.restSec}s descanso</span></div>
@@ -112,7 +112,7 @@ export function RoutineScreen() {
                 </div>
               ) : opts.length ? opts.map((o) => (
                 <button key={o.id} className="list-item" onClick={() => doSwap(swap, o.id)}>
-                  <div className="thumb"><Figure exerciseId={o.id} size={62} playing={false} ghost={false} /></div>
+                  <div className="thumb"><Figure exerciseId={o.id} size={62} playing={false} /></div>
                   <div className="grow"><h3>{o.name}</h3><div className="muted small">{o.description}</div></div>
                 </button>
               )) : <p className="muted">Não há outra opção compatível com seu local, equipamentos e limitações.</p>}

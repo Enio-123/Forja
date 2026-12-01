@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Activity, ArrowLeft, Building2, Check, Crown, Dumbbell, Flame, HeartPulse, Home, Mountain, Sprout, Trees, TrendingUp, Zap } from 'lucide-react';
+import { Activity, ArrowLeft, Building2, Check, Dumbbell, Flame, HeartPulse, Home, Mountain, Sprout, Trees, TrendingUp, Zap } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { generateRoutine, MUSCLE_LABEL } from '../lib/generator';
 import { EQUIPS, GOALS, LEVELS, MINUTES, PLACES, PREFS, RESTRICTIONS, WEEKDAYS } from '../lib/labels';
@@ -30,7 +30,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
 export function Onboarding({ editing = false }: { editing?: boolean }) {
-  const { data, premium, saveProfile, saveRoutine, notify } = useStore();
+  const { data, saveProfile, saveRoutine, notify } = useStore();
   const p0 = data!.profile;
   const [p, setP] = useState<Profile>({ ...p0, minutes: p0.minutes || 45, days: p0.days.length ? p0.days : [1, 3, 5] });
   const [focus, setFocus] = useState<Muscle[]>(data!.routine?.inputs.focus ?? []);
@@ -80,10 +80,8 @@ export function Onboarding({ editing = false }: { editing?: boolean }) {
       body: <div className="stack">
         <div className="chips wrap">{PREFS.map((e) => <Chip key={e.id} on={p.prefs.includes(e.id)} onClick={() => set({ prefs: toggle(p.prefs, e.id) })}>{e.t}</Chip>)}</div>
         <div className="glass card-tight stack" style={{ gap: 10, marginTop: 6 }}>
-          <div className="row between"><h3>Foco por músculo</h3>{premium ? <span className="tag orange">Premium</span> : <span className="tag outline row" style={{ gap: 4 }}><Crown size={12} /> Premium</span>}</div>
-          {premium
-            ? <div className="chips wrap">{FOCUS.map((m) => <Chip key={m} on={focus.includes(m)} onClick={() => setFocus(toggle(focus, m).slice(-3))}>{MUSCLE_LABEL[m]}</Chip>)}</div>
-            : <p className="muted small">Escolha até 3 grupos musculares para priorizar. Disponível no Premium.</p>}
+          <div className="stack" style={{ gap: 2 }}><h3>Foco por músculo</h3><p className="muted small">Opcional. Escolha até 3 grupos para priorizar.</p></div>
+          <div className="chips wrap" role="group" aria-label="Foco por músculo">{FOCUS.map((m) => <Chip key={m} on={focus.includes(m)} onClick={() => setFocus(toggle(focus, m).slice(-3))}>{MUSCLE_LABEL[m]}</Chip>)}</div>
         </div>
       </div>
     },
@@ -106,8 +104,8 @@ export function Onboarding({ editing = false }: { editing?: boolean }) {
     if (!last) { setDir(1); setStep(step + 1); return; }
     setBuilding(true); setErr(null);
     try {
-      const inputs: RoutineInputs = { goal: p.goal, level: p.level, days: p.days, minutes: p.minutes, place: p.place, equipment: p.equipment, prefs: p.prefs, restrictions: p.restrictions, advanced: premium, focus: premium ? focus : [] };
-      const routine = generateRoutine(inputs, { premium });
+      const inputs: RoutineInputs = { goal: p.goal, level: p.level, days: p.days, minutes: p.minutes, place: p.place, equipment: p.equipment, prefs: p.prefs, restrictions: p.restrictions, focus };
+      const routine = generateRoutine(inputs);
       const profile = { ...p, onboarded: true };
       await new Promise((r) => setTimeout(r, 1200)); // let the build animation play
       await saveProfile(profile);

@@ -63,13 +63,12 @@ export function itemSeconds(item: RoutineItem): number {
 export const WARMUP_MIN = 5;
 export const dayMinutes = (items: RoutineItem[]) => WARMUP_MIN + Math.ceil(items.reduce((s, i) => s + itemSeconds(i), 0) / 60);
 
-export function eligible(inputs: RoutineInputs, premium: boolean): Exercise[] {
+export function eligible(inputs: RoutineInputs): Exercise[] {
   const lv = LEVEL_RANK[inputs.level ?? 'iniciante'];
   const have = new Set(['nenhum', ...inputs.equipment]);
   const avoid = new Set(inputs.restrictions);
   const gentle = avoid.has('cardiaca') || avoid.has('gestacao');
   return EXERCISES.filter((e) => {
-    if (e.premium && !premium) return false;
     if (inputs.place && !e.places.includes(inputs.place)) return false;
     if (!e.equipment.every((q) => have.has(q))) return false;
     if (LEVEL_RANK[e.level] > lv) return false;
@@ -88,7 +87,7 @@ function score(e: Exercise, inputs: RoutineInputs, usedCount: Map<string, number
   if (usedToday.has(e.id)) return -1000;
   s -= (usedCount.get(e.id) ?? 0) * 10;
   if (inputs.prefs.includes(e.category as never)) s += 4;
-  if (inputs.advanced && inputs.focus.some((m) => e.muscles.includes(m))) s += 6;
+  if ((inputs.focus ?? []).some((m) => e.muscles.includes(m))) s += 6;
   // Prefer equipment the person actually has over bodyweight when they chose equipment.
   if (e.equipment.some((q) => q !== 'nenhum') && inputs.equipment.length) s += 2;
   // Stable tie breaker so the same inputs give the same routine.
@@ -98,11 +97,11 @@ function score(e: Exercise, inputs: RoutineInputs, usedCount: Map<string, number
 
 function hash(s: string) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 
-export function generateRoutine(inputs: RoutineInputs, opts: { premium: boolean; now?: Date; id?: string }): Routine {
+export function generateRoutine(inputs: RoutineInputs, opts: { now?: Date; id?: string } = {}): Routine {
   const level = inputs.level ?? 'iniciante';
   const days = [...new Set(inputs.days)].sort((a, b) => a - b);
   const warnings: string[] = [];
-  const pool = eligible(inputs, opts.premium);
+  const pool = eligible(inputs);
   const templates = templatesFor(days.length || 1, inputs.goal);
   const usedCount = new Map<string, number>();
   const budget = Math.max(15, inputs.minutes);
@@ -114,7 +113,7 @@ export function generateRoutine(inputs: RoutineInputs, opts: { premium: boolean;
     const slots: Slot[] = [...t.slots];
     if (inputs.goal === 'emagrecer' || inputs.goal === 'condicionamento') slots.splice(3, 0, 'cardio');
     for (const p of prefSlots) slots.splice(2, 0, p);
-    if (inputs.advanced && inputs.focus.length) {
+    if (inputs.focus?.length) {
       for (const m of inputs.focus) {
         const ex = pool.find((e) => e.muscles[0] === m);
         if (ex) slots.splice(1, 0, ex.pattern);
@@ -194,10 +193,10 @@ export function progressed(item: RoutineItem, week: number): RoutineItem {
 
 export const isDeloadWeek = (week: number) => week % 4 === 3;
 
-export function swapOptions(item: RoutineItem, inputs: RoutineInputs, premium: boolean): Exercise[] {
+export function swapOptions(item: RoutineItem, inputs: RoutineInputs): Exercise[] {
   const cur = getExercise(item.exerciseId);
   if (!cur) return [];
-  return eligible(inputs, premium).filter((e) => e.id !== cur.id && (e.pattern === cur.pattern || (e.category === cur.category && e.category !== 'forca')));
+  return eligible(inputs).filter((e) => e.id !== cur.id && (e.pattern === cur.pattern || (e.category === cur.category && e.category !== 'forca')));
 }
 
 export const MUSCLE_LABEL: Record<Muscle, string> = {

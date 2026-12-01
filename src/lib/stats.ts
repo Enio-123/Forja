@@ -53,11 +53,15 @@ export function weeklyStats(list: Session[], weeks: number, now = new Date()): W
   return out;
 }
 
-/** Weeks needed to cover a period in days (0 = everything since the first session), at least 4. */
+/**
+ * Weeks a chart shows for a period in days (0 = everything, up to two years). It never
+ * goes back past the week of the first session, so a short history fills the chart
+ * instead of trailing empty weeks, and it shows at least 4 weeks.
+ */
 export function weeksFor(days: number, list: Session[], now = new Date()): number {
-  if (days) return Math.max(4, Math.ceil(days / 7));
   const firstAt = list.reduce((m, s) => Math.min(m, new Date(s.startedAt).getTime()), now.getTime());
-  return Math.min(104, Math.max(4, Math.ceil((startOfWeek(now).getTime() - startOfWeek(new Date(firstAt)).getTime()) / (7 * DAY)) + 1));
+  const sinceFirst = Math.round((startOfWeek(now).getTime() - startOfWeek(new Date(firstAt)).getTime()) / (7 * DAY)) + 1;
+  return Math.max(4, Math.min(days ? Math.ceil(days / 7) : 104, sinceFirst));
 }
 
 export type ProgressMetric = 'kg' | 'reps' | 's';

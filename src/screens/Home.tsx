@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Clock, Crown, Dumbbell, Flame, Play, Repeat } from 'lucide-react';
+import { Clock, Dumbbell, Flame, Play, Repeat } from 'lucide-react';
 import { getExercise } from '../data/exercises';
 import { firstName, greeting, WEEKDAYS, WEEKDAYS_LONG } from '../lib/labels';
 import { go } from '../lib/router';
@@ -11,7 +11,7 @@ import { Empty, fade, listItem, MiniBars, Ring } from '../ui/kit';
 import { Avatar } from './Profile';
 
 export function Home() {
-  const { data, premium } = useStore();
+  const { data } = useStore();
   const { profile, routine, sessions } = data!;
   const now = new Date();
   const weekStart = startOfWeek(now);
@@ -36,9 +36,6 @@ export function Home() {
             <div className="muted small">{greeting(now)}</div>
             <h2>{firstName(profile.name) || 'Atleta'}</h2>
           </div>
-        </button>
-        <button className="icon-btn" aria-label={premium ? 'Seu plano Premium' : 'Conhecer o Premium'} onClick={() => go('premium')}>
-          <Crown size={20} color={premium ? 'var(--orange)' : undefined} />
         </button>
       </header>
 

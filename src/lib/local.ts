@@ -1,7 +1,6 @@
 // Local mode: accounts and data stay in this browser only. Used when the cloud
 // is not configured, and as the offline cache in cloud mode.
-import { AppError, emptyPlan, emptyProfile, type AllData, type AuthUser, type Backend } from './backend';
-import type { Plan } from './types';
+import { AppError, emptyProfile, type AllData, type AuthUser, type Backend } from './backend';
 import { cryptoId } from './generator';
 
 const NS = 'forja:';
@@ -48,7 +47,7 @@ export class LocalBackend implements Backend {
     const u: LocalUser = { id: cryptoId(), email: key, name: name.trim(), salt, hash: await hashPassword(password, salt) };
     users[key] = u;
     this.set('users', users);
-    this.set('data:' + u.id, { profile: emptyProfile(u.id, key, u.name), plan: emptyPlan(), routine: null, sessions: [], body: [] } satisfies AllData);
+    this.set('data:' + u.id, { profile: emptyProfile(u.id, key, u.name), routine: null, sessions: [], body: [] } satisfies AllData);
     const au = { id: u.id, email: key };
     this.set('session', au);
     this.emit(au, 'SIGNED_IN');
@@ -90,16 +89,6 @@ export class LocalBackend implements Backend {
   async deleteSession(id: string) { this.patch((d) => { d.sessions = d.sessions.filter((x) => x.id !== id); }); }
   async addBody(e: AllData['body'][number]) { this.patch((d) => { d.body = [...d.body.filter((x) => x.id !== e.id), e].sort((a, b) => a.date.localeCompare(b.date)); }); }
   async deleteBody(id: string) { this.patch((d) => { d.body = d.body.filter((x) => x.id !== id); }); }
-
-  async startTrial(): Promise<Plan> {
-    let plan: Plan = emptyPlan();
-    this.patch((d) => {
-      if (d.plan.trialUsed) throw new AppError('O teste gratuito já foi usado nesta conta.');
-      d.plan = { ...d.plan, trialUsed: true, trialEndsAt: new Date(Date.now() + 7 * 86400000).toISOString() };
-      plan = d.plan;
-    });
-    return plan;
-  }
 
   async deleteAccount() {
     const id = this.uid();

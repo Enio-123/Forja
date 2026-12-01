@@ -43,7 +43,11 @@ describe('gráficos de evolução', () => {
 
   it('cobre o período escolhido em semanas', () => {
     expect(weeksFor(30, list, now)).toBe(5);
-    expect(weeksFor(90, list, now)).toBe(13);
+    expect(weeksFor(90, list, now)).toBe(5); // o histórico começa em 01/11: sem semanas vazias antes dele
+    expect(weeksFor(365, [], now)).toBe(4);
+    const old = [...list, { ...list[0], id: 'antigo', startedAt: new Date(2026, 4, 4, 9).toISOString() }];
+    expect(weeksFor(90, old, now)).toBe(13);
+    expect(weeksFor(365, old, now)).toBe(31); // de 03/05 a 29/11
     expect(weeksFor(0, list, now)).toBe(5); // semanas de 01/11, 08/11, 15/11, 22/11 e 29/11
   });
 

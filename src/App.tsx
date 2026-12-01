@@ -10,7 +10,6 @@ import { Evolution } from './screens/Evolution';
 import { ExerciseDetail, Library } from './screens/Exercise';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
-import { Premium } from './screens/Premium';
 import { ProfileScreen } from './screens/Profile';
 import { RoutineScreen } from './screens/Routine';
 import { Train } from './screens/Train';
@@ -63,7 +62,7 @@ export function App() {
 function Shell({ route }: { route: string[] }) {
   const { data } = useStore();
   const page = route[0];
-  const active = page === 'exercicio' || page === 'biblioteca' ? 'rotina' : page === 'premium' ? 'perfil' : page;
+  const active = page === 'exercicio' || page === 'biblioteca' ? 'rotina' : page;
 
   const startNext = () => {
     const r = data!.routine;
@@ -78,7 +77,6 @@ function Shell({ route }: { route: string[] }) {
     case 'rotina': screen = <RoutineScreen />; break;
     case 'evolucao': screen = <Evolution />; break;
     case 'perfil': screen = <ProfileScreen />; break;
-    case 'premium': screen = <Premium />; break;
     case 'biblioteca': screen = <Library />; break;
     case 'exercicio': screen = <ExerciseDetail id={route[1] ?? ''} />; break;
     default: screen = <Home />;

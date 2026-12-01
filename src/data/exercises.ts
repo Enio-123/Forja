@@ -1,12 +1,11 @@
 import type { Exercise } from '../lib/types';
 
-type E = Omit<Exercise, 'premium'> & { premium?: boolean };
 const ALL: Place3 = ['casa', 'academia', 'ar_livre'];
 type Place3 = Exercise['places'];
 const GYM: Place3 = ['academia'];
 const HOME_GYM: Place3 = ['casa', 'academia'];
 
-const list: E[] = [
+export const EXERCISES: Exercise[] = [
   // ---------- Pernas ----------
   {
     id: 'agachamento-livre', name: 'Agachamento livre', category: 'forca', pattern: 'agachar',
@@ -35,7 +34,7 @@ const list: E[] = [
   {
     id: 'agachamento-barra', name: 'Agachamento com barra', category: 'forca', pattern: 'agachar',
     muscles: ['quadriceps', 'gluteos', 'core'], equipment: ['barra'], places: GYM, level: 'intermediario',
-    mode: 'reps', stress: ['joelho', 'lombar'], anim: 'agachar', premium: true,
+    mode: 'reps', stress: ['joelho', 'lombar'], anim: 'agachar',
     description: 'Principal exercício de força para membros inferiores, com carga nas costas.',
     steps: ['Barra apoiada no trapézio, mãos firmes.', 'Respire fundo e trave o abdômen.', 'Desça controlando até a profundidade segura.', 'Suba mantendo a barra sobre o meio do pé.'],
     tip: 'Use os pinos de segurança do rack.'
@@ -59,7 +58,7 @@ const list: E[] = [
   {
     id: 'afundo-bulgaro', name: 'Agachamento búlgaro', category: 'forca', pattern: 'avancar',
     muscles: ['quadriceps', 'gluteos'], equipment: ['banco'], places: HOME_GYM, level: 'intermediario',
-    mode: 'reps', stress: ['joelho'], anim: 'avancar', premium: true,
+    mode: 'reps', stress: ['joelho'], anim: 'avancar',
     description: 'Agachamento unilateral com o pé de trás apoiado em um banco.',
     steps: ['Apoie o peito do pé de trás no banco.', 'Desça na vertical com a perna da frente.', 'Suba empurrando com o calcanhar da frente.'],
     tip: 'Faça todas as repetições de um lado e depois troque.'
@@ -83,7 +82,7 @@ const list: E[] = [
   {
     id: 'kettlebell-swing', name: 'Swing com kettlebell', category: 'cardio', pattern: 'dobradica',
     muscles: ['gluteos', 'posterior', 'core'], equipment: ['kettlebell'], places: HOME_GYM, level: 'intermediario',
-    mode: 'reps', stress: ['lombar'], anim: 'dobradica', premium: true,
+    mode: 'reps', stress: ['lombar'], anim: 'dobradica',
     description: 'Balanço explosivo do kettlebell com impulso do quadril.',
     steps: ['Kettlebell entre as pernas, quadril para trás.', 'Projete o quadril à frente com força.', 'Deixe o peso subir até a altura do peito.', 'Acompanhe a descida voltando à dobradiça.'],
     tip: 'Os braços só guiam, quem levanta o peso é o quadril.'
@@ -91,7 +90,7 @@ const list: E[] = [
   {
     id: 'levantamento-terra', name: 'Levantamento terra', category: 'forca', pattern: 'dobradica',
     muscles: ['posterior', 'gluteos', 'costas', 'core'], equipment: ['barra'], places: GYM, level: 'avancado',
-    mode: 'reps', stress: ['lombar'], anim: 'dobradica', premium: true,
+    mode: 'reps', stress: ['lombar'], anim: 'dobradica',
     description: 'Levantar a barra do chão até ficar em pé. Exige técnica e progressão cuidadosa.',
     steps: ['Barra sobre o meio do pé, pegada na largura dos ombros.', 'Quadril para trás, coluna neutra, peito aberto.', 'Empurre o chão e estenda quadril e joelhos juntos.', 'Desça a barra pelo mesmo caminho.'],
     tip: 'Se a coluna arredondar, reduza a carga.'
@@ -141,7 +140,7 @@ const list: E[] = [
   {
     id: 'supino-barra', name: 'Supino com barra', category: 'forca', pattern: 'empurrar_h',
     muscles: ['peito', 'triceps', 'ombros'], equipment: ['barra', 'banco'], places: GYM, level: 'intermediario',
-    mode: 'reps', stress: ['ombro'], anim: 'supino', premium: true,
+    mode: 'reps', stress: ['ombro'], anim: 'supino',
     description: 'Empurrada deitado com barra, o exercício de força clássico para o peito.',
     steps: ['Olhos abaixo da barra, pegada um pouco além dos ombros.', 'Desça a barra até a linha do peito.', 'Empurre de volta mantendo os pés firmes.'],
     tip: 'Treine com alguém dando segurança quando a carga for alta.'
@@ -215,7 +214,7 @@ const list: E[] = [
   {
     id: 'barra-fixa', name: 'Barra fixa', category: 'forca', pattern: 'puxar_v',
     muscles: ['costas', 'biceps', 'core'], equipment: ['barra_fixa'], places: ['casa', 'academia', 'ar_livre'], level: 'avancado',
-    mode: 'reps', stress: ['ombro'], anim: 'puxada', premium: true,
+    mode: 'reps', stress: ['ombro'], anim: 'puxada',
     description: 'Subir o corpo pendurado até o queixo passar da barra.',
     steps: ['Pendure-se com pegada pronada.', 'Puxe levando o peito em direção à barra.', 'Desça até estender os braços por completo.'],
     tip: 'Se ainda não consegue, faça só a descida lenta.'
@@ -281,7 +280,7 @@ const list: E[] = [
   {
     id: 'elevacao-pernas', name: 'Elevação de pernas', category: 'core', pattern: 'core',
     muscles: ['core'], equipment: ['nenhum'], places: ALL, level: 'intermediario',
-    mode: 'reps', stress: ['lombar'], anim: 'abdominal', premium: true,
+    mode: 'reps', stress: ['lombar'], anim: 'abdominal',
     description: 'Elevar as pernas estendidas deitado, foco na parte baixa do abdômen.',
     steps: ['Deitado, mãos ao lado do corpo.', 'Suba as pernas juntas até 90 graus.', 'Desça devagar sem deixar a lombar arquear.'],
     tip: 'Dobre os joelhos para facilitar.'
@@ -331,7 +330,7 @@ const list: E[] = [
   {
     id: 'burpee', name: 'Burpee', category: 'cardio', pattern: 'cardio',
     muscles: ['corpo_todo'], equipment: ['nenhum'], places: ALL, level: 'avancado',
-    mode: 'tempo', stress: ['impacto', 'joelho', 'punho', 'lombar'], anim: 'burpee', premium: true,
+    mode: 'tempo', stress: ['impacto', 'joelho', 'punho', 'lombar'], anim: 'burpee',
     description: 'Agachar, ir à prancha, voltar e saltar. Muito intenso.',
     steps: ['Agache e apoie as mãos no chão.', 'Jogue os pés para trás até a prancha.', 'Volte os pés para perto das mãos.', 'Fique em pé e salte.'],
     tip: 'Tire o salto e a flexão para uma versão mais leve.'
@@ -339,7 +338,7 @@ const list: E[] = [
   {
     id: 'corda-naval', name: 'Corda naval', category: 'cardio', pattern: 'cardio',
     muscles: ['ombros', 'core', 'corpo_todo'], equipment: ['corda'], places: GYM, level: 'intermediario',
-    mode: 'tempo', stress: ['ombro'], anim: 'corda', premium: true,
+    mode: 'tempo', stress: ['ombro'], anim: 'corda',
     description: 'Ondas alternadas com cordas pesadas.',
     steps: ['Semiagachado, uma ponta da corda em cada mão.', 'Alterne os braços criando ondas rápidas.', 'Mantenha o tronco firme.'],
     tip: 'O movimento vem dos ombros, com joelhos levemente dobrados.'
@@ -355,7 +354,7 @@ const list: E[] = [
   {
     id: 'agachamento-salto', name: 'Agachamento com salto', category: 'cardio', pattern: 'agachar',
     muscles: ['quadriceps', 'gluteos'], equipment: ['nenhum'], places: ALL, level: 'intermediario',
-    mode: 'reps', stress: ['impacto', 'joelho'], anim: 'agachar', premium: true,
+    mode: 'reps', stress: ['impacto', 'joelho'], anim: 'agachar',
     description: 'Agachamento seguido de salto vertical.',
     steps: ['Agache como no livre.', 'Suba explodindo e salte.', 'Aterrisse macio já descendo para a próxima.'],
     tip: 'Aterrisse com os joelhos alinhados aos pés.'
@@ -396,6 +395,5 @@ const list: E[] = [
   }
 ];
 
-export const EXERCISES: Exercise[] = list.map((e) => ({ premium: false, ...e }));
 export const EXERCISE_MAP = new Map(EXERCISES.map((e) => [e.id, e]));
 export const getExercise = (id: string) => EXERCISE_MAP.get(id);

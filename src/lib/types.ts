@@ -22,7 +22,6 @@ export interface Exercise {
   level: Level;              // minimum level
   mode: 'reps' | 'tempo';
   stress: Restriction[];     // restrictions that make this exercise unsuitable
-  premium: boolean;
   description: string;
   steps: string[];
   tip: string;
@@ -48,12 +47,6 @@ export interface Profile {
   notes: string;
   onboarded: boolean;
   createdAt: string;
-}
-
-export interface Plan {
-  tier: 'free' | 'premium';
-  trialEndsAt: string | null;
-  trialUsed: boolean;
 }
 
 export interface RoutineItem {
@@ -82,8 +75,7 @@ export interface Routine {
 }
 
 export type RoutineInputs = Pick<Profile, 'goal' | 'level' | 'days' | 'minutes' | 'place' | 'equipment' | 'prefs' | 'restrictions'> & {
-  advanced: boolean;
-  focus: Muscle[];
+  focus: Muscle[];           // up to 3 muscles to prioritise (optional)
 };
 
 export interface SetLog { done: boolean; reps: number | null; seconds: number | null; kg: number | null; }

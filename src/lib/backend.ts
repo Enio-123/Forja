@@ -1,7 +1,7 @@
-import type { BodyEntry, Plan, Profile, Routine, Session } from './types';
+import type { BodyEntry, Profile, Routine, Session } from './types';
 
 export interface AuthUser { id: string; email: string; }
-export interface AllData { profile: Profile; plan: Plan; routine: Routine | null; sessions: Session[]; body: BodyEntry[]; }
+export interface AllData { profile: Profile; routine: Routine | null; sessions: Session[]; body: BodyEntry[]; }
 
 export interface Backend {
   mode: 'local' | 'nuvem';
@@ -19,7 +19,6 @@ export interface Backend {
   deleteSession(id: string): Promise<void>;
   addBody(e: BodyEntry): Promise<void>;
   deleteBody(id: string): Promise<void>;
-  startTrial(): Promise<Plan>;
   deleteAccount(): Promise<void>;
   /** Sends anything saved while offline. Returns how many items were sent. */
   flush(): Promise<number>;
@@ -31,12 +30,6 @@ export const emptyProfile = (id: string, email: string, name = ''): Profile => (
   goal: null, level: null, days: [], minutes: 40, place: null, equipment: [], prefs: [], restrictions: [], notes: '',
   onboarded: false, createdAt: new Date().toISOString()
 });
-
-export const emptyPlan = (): Plan => ({ tier: 'free', trialEndsAt: null, trialUsed: false });
-
-export function isPremium(plan: Plan, now = new Date()): boolean {
-  return plan.tier === 'premium' || (!!plan.trialEndsAt && new Date(plan.trialEndsAt) > now);
-}
 
 export class AppError extends Error {}
 

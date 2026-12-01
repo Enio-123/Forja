@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from './api';
-import { AppError, isPremium, type AllData, type AuthUser } from './backend';
+import { AppError, type AllData, type AuthUser } from './backend';
 import type { BodyEntry, Profile, Routine, Session } from './types';
 
 type Status = 'loading' | 'signedOut' | 'recovery' | 'ready' | 'error';
@@ -9,7 +9,6 @@ interface Store {
   status: Status;
   user: AuthUser | null;
   data: AllData | null;
-  premium: boolean;
   error: string | null;
   toast: string | null;
   notify(msg: string): void;
@@ -20,7 +19,6 @@ interface Store {
   deleteSession(id: string): Promise<void>;
   addBody(e: BodyEntry): Promise<void>;
   deleteBody(id: string): Promise<void>;
-  startTrial(): Promise<void>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
   finishRecovery(): void;
@@ -76,7 +74,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Store>(() => ({
     status, user, data, error, toast, notify,
-    premium: data ? isPremium(data.plan) : false,
     reload: () => loadFor(user),
     saveProfile: (p) => mutate(() => api.saveProfile(p), (d) => ({ ...d, profile: p })),
     saveRoutine: (r) => mutate(() => api.saveRoutine(r), (d) => ({ ...d, routine: r })),
@@ -84,7 +81,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     deleteSession: (id) => mutate(() => api.deleteSession(id), (d) => ({ ...d, sessions: d.sessions.filter((x) => x.id !== id) })),
     addBody: (e) => mutate(() => api.addBody(e), (d) => ({ ...d, body: [...d.body.filter((x) => x.id !== e.id), e].sort((a, b) => a.date.localeCompare(b.date)) })),
     deleteBody: (id) => mutate(() => api.deleteBody(id), (d) => ({ ...d, body: d.body.filter((x) => x.id !== id) })),
-    startTrial: async () => { const plan = await api.startTrial(); setData((d) => (d ? { ...d, plan } : d)); },
     signOut: () => api.signOut(),
     deleteAccount: () => api.deleteAccount(),
     finishRecovery: () => { recovering.current = false; history.replaceState(null, '', location.pathname + '#/inicio'); loadFor(user); }

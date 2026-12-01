@@ -40,7 +40,13 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   await p.getByRole('button', { name: 'Continuar' }).click();
   await shot('04-onb-equip');
   await p.getByRole('button', { name: 'Continuar' }).click();
-  await p.getByRole('button', { name: 'Abdômen', exact: true }).click();
+  await p.getByRole('button', { name: 'Abdômen', exact: true }).first().click();
+  { // muscle focus is open to everyone
+    const costas = p.getByRole('group', { name: 'Foco por músculo' }).getByRole('button', { name: 'Costas' });
+    await costas.click();
+    ok(await costas.getAttribute('aria-pressed') === 'true', 'foco por músculo liberado');
+    ok(await p.getByText(/Premium/).count() === 0, 'nenhuma menção ao Premium no cadastro da rotina');
+  }
   await p.getByRole('button', { name: 'Continuar' }).click();
   await p.getByRole('button', { name: 'Joelho' }).click();
   await shot('05-onb-limitacao');
@@ -49,11 +55,18 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   await p.getByRole('heading', { name: 'Minha rotina' }).waitFor({ timeout: 6000 });
   await p.waitForTimeout(600); await shot('07-rotina');
   ok(await p.getByText(/Exercícios que costumam forçar/).isVisible(), 'aviso de limitação aparece');
-  // swap is premium
-  await p.getByRole('button', { name: /^Trocar / }).first().click();
-  ok(await p.getByText('personalização avançada do Premium').isVisible(), 'troca bloqueada no gratuito');
-  await p.keyboard.press('Escape');
-  await p.waitForTimeout(400);
+  { // anyone can swap an exercise of the routine
+    const before = (await p.getByRole('button', { name: /^Trocar / }).first().getAttribute('aria-label')).replace('Trocar ', '');
+    await p.getByRole('button', { name: /^Trocar / }).first().click();
+    await p.getByRole('heading', { name: `Trocar ${before}` }).waitFor();
+    const option = p.getByRole('dialog').locator('button.list-item').first();
+    const after = await option.locator('h3').innerText();
+    await p.waitForTimeout(300); await shot('07b-trocar');
+    await option.click();
+    await p.getByText('Exercício trocado.').waitFor();
+    await p.waitForTimeout(400);
+    ok(await p.getByRole('button', { name: `Trocar ${after}` }).count() >= 1 && await p.getByRole('button', { name: `Trocar ${before}` }).count() === 0, `troca liberada: ${before} -> ${after}`);
+  }
   // exercise detail
   await p.getByRole('button', { name: /^Ver / }).first().click();
   await p.getByText('Como fazer').waitFor(); await p.waitForTimeout(400); await shot('08-exercicio');
@@ -73,7 +86,7 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   let guard = 0;
   while (guard++ < 400) {
     if (await p.getByRole('button', { name: 'Pular' }).isVisible().catch(() => false)) { if (guard === 2) await shot('11-descanso'); await p.getByRole('button', { name: 'Pular' }).click(); await p.waitForTimeout(350); continue; }
-    if (await p.getByRole('button', { name: 'Concluir', exact: true }).isVisible().catch(() => false)) { await shot('12-cronometro'); await p.getByRole('button', { name: 'Concluir', exact: true }).click(); await p.waitForTimeout(300); continue; }
+    if (await p.getByRole('button', { name: 'Concluir', exact: true }).isVisible().catch(() => false)) { await shot('12-cronometro'); await p.getByRole('button', { name: 'Concluir', exact: true }).click(); await p.getByRole('button', { name: 'Concluir', exact: true }).waitFor({ state: 'detached', timeout: 3000 }); await p.waitForTimeout(300); continue; }
     const fin = p.getByRole('button', { name: 'Finalizar treino' });
     if (await fin.isVisible().catch(() => false)) { await fin.click(); break; }
     const c = p.getByRole('button', { name: /^Concluir série/ });
@@ -124,22 +137,24 @@ const out = process.env.SHOTS || '/tmp/claude-0/shots';
   ok(await p.getByRole('figure', { name: new RegExp(`em cada treino de ${firstEx}`) }).count() === 1, 'progresso do exercício em gráfico');
   await p.getByRole('button', { name: 'Voltar' }).click(); await p.waitForTimeout(300);
   await p.getByRole('button', { name: 'Evolução', exact: true }).click(); await p.waitForTimeout(500);
-  // premium
-  await p.getByRole('button', { name: 'Perfil', exact: true }).click(); await p.waitForTimeout(400);
-  await p.getByRole('button', { name: /^Assinatura/ }).click();
-  await p.waitForTimeout(500); await shot('15-premium');
-  await p.getByRole('button', { name: 'Testar 7 dias grátis' }).click();
-  await p.getByText(/Teste Premium ativo até/).waitFor();
-  ok(true, 'teste premium ativado');
-  await p.getByRole('button', { name: 'Evolução', exact: true }).click();
-  await p.waitForTimeout(900); await shot('16-evolucao-premium');
-  ok(await p.getByText('Séries por músculo').isVisible(), 'análise premium liberada');
+  // everything that used to be Premium is open to everyone
+  for (const t of ['Comparação: últimos', 'Séries por músculo', 'Recordes de carga']) ok(await p.getByText(t).first().isVisible(), `${t} liberado`);
+  await p.getByRole('button', { name: '1 ano' }).click(); await p.waitForTimeout(300);
+  ok(await p.getByRole('button', { name: '1 ano' }).getAttribute('aria-pressed') === 'true', 'período de 1 ano liberado');
+  { const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Baixar relatório' }).click()]);
+    ok(/^forja-relatorio-.*\.csv$/.test(dl.suggestedFilename()), 'relatório CSV baixado'); }
+  await p.waitForTimeout(600); await shot('15-evolucao-completa');
+  ok(await p.getByText(/Premium/).count() === 0, 'nenhuma menção ao Premium na evolução');
   await p.getByRole('button', { name: 'Perfil', exact: true }).click();
   await p.waitForTimeout(700); await shot('17-perfil');
+  ok(await p.getByText(/Premium|Assinatura|Plano gratuito/).count() === 0, 'perfil sem plano nem assinatura');
   // persistence: reload
   await p.reload(); await p.waitForTimeout(500);
   await p.getByRole('button', { name: 'Evolução', exact: true }).waitFor();
-  ok(await p.getByText('Teste Premium').isVisible(), 'dados persistem após recarregar');
+  ok(await p.getByText('1 treino registrado').isVisible(), 'dados persistem após recarregar');
+  await p.goto('http://localhost:4173/#/premium'); await p.waitForTimeout(600);
+  ok(await p.getByRole('button', { name: 'Treinar', exact: true }).isVisible() && await p.getByText(/Premium/).count() === 0, 'link antigo do Premium abre o início');
+  await p.getByRole('button', { name: 'Perfil', exact: true }).click(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Sair' }).click();
   await p.getByRole('button', { name: 'Entrar' }).waitFor();
   await p.getByLabel('E-mail').fill('enio@teste.com'); await p.getByLabel('Senha').fill('errada123');

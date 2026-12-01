@@ -2,8 +2,8 @@
 // the last loaded data is kept so the app opens without internet, and workouts
 // finished offline wait in an outbox until the connection comes back.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { AppError, emptyPlan, emptyProfile, type AllData, type AuthUser, type Backend } from './backend';
-import type { BodyEntry, Plan, Profile, Routine, Session } from './types';
+import { AppError, emptyProfile, type AllData, type AuthUser, type Backend } from './backend';
+import type { BodyEntry, Profile, Routine, Session } from './types';
 import type { KV } from './local';
 
 const NS = 'forja:cloud:';
@@ -81,20 +81,18 @@ export class CloudBackend implements Backend {
   async load(user: AuthUser): Promise<AllData> {
     this.user = user;
     try {
-      const [p, sub, rt, ss, bd] = await Promise.all([
+      const [p, rt, ss, bd] = await Promise.all([
         this.sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-        this.sb.from('subscriptions').select('*').eq('user_id', user.id).maybeSingle(),
         this.sb.from('routines').select('data').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle(),
         this.sb.from('sessions').select('data').eq('user_id', user.id).order('started_at', { ascending: false }).limit(1000),
         this.sb.from('body_entries').select('*').eq('user_id', user.id).order('date', { ascending: true })
       ]);
-      for (const r of [p, sub, rt, ss, bd]) this.check(r);
-      const plan: Plan = sub.data ? { tier: sub.data.tier, trialEndsAt: sub.data.trial_ends_at, trialUsed: sub.data.trial_used } : emptyPlan();
+      for (const r of [p, rt, ss, bd]) this.check(r);
       const pending = this.outbox().map((o) => o.data);
       const sessions = [...pending, ...(ss.data ?? []).map((r: any) => r.data as Session).filter((s) => !pending.some((x) => x.id === s.id))];
       const d: AllData = {
         profile: p.data ? fromRow(p.data, user.email) : emptyProfile(user.id, user.email),
-        plan, routine: (rt.data?.data as Routine) ?? null, sessions,
+        routine: (rt.data?.data as Routine) ?? null, sessions,
         body: (bd.data ?? []).map((r: any) => ({ id: r.id, date: r.date, weightKg: Number(r.weight_kg) }))
       };
       this.writeCache(d);
@@ -134,14 +132,6 @@ export class CloudBackend implements Backend {
   async deleteBody(id: string) {
     this.check(await this.sb.from('body_entries').delete().eq('id', id));
     this.updateCache((d) => { d.body = d.body.filter((x) => x.id !== id); });
-  }
-  async startTrial(): Promise<Plan> {
-    const r = await this.sb.rpc('start_trial');
-    if (r.error) throw new AppError(r.error.message.includes('already') ? 'O teste gratuito já foi usado nesta conta.' : friendly(r.error.message));
-    const row = r.data as any;
-    const plan: Plan = { tier: row.tier, trialEndsAt: row.trial_ends_at, trialUsed: row.trial_used };
-    this.updateCache((d) => { d.plan = plan; });
-    return plan;
   }
   async deleteAccount() {
     this.check(await this.sb.rpc('delete_my_account'));

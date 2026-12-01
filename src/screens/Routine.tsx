@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeftRight, BookOpen, Clock, Crown, Play, RefreshCw, Timer } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Clock, Play, RefreshCw, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { getExercise } from '../data/exercises';
 import { dayMinutes, isDeloadWeek, programWeek, progressed, swapOptions } from '../lib/generator';
@@ -13,7 +13,7 @@ import { Empty, fade, listItem, Sheet } from '../ui/kit';
 export const fmtItem = (it: RoutineItem) => `${it.sets} × ${it.reps != null ? `${it.reps} reps` : `${it.seconds}s`}`;
 
 export function RoutineScreen() {
-  const { data, premium, saveRoutine, notify } = useStore();
+  const { data, saveRoutine, notify } = useStore();
   const routine = data!.routine;
   const today = new Date().getDay();
   const [sel, setSel] = useState(() => routine?.days.find((d) => d.weekday === today)?.key ?? routine?.days[0]?.key ?? 'A');
@@ -101,16 +101,11 @@ export function RoutineScreen() {
         {swap !== null && (() => {
           const it = day.items[swap];
           const cur = getExercise(it.exerciseId)!;
-          const opts = swapOptions(it, inp, premium);
+          const opts = swapOptions(it, inp);
           return (
             <div className="stack">
               <h2>Trocar {cur.name}</h2>
-              {!premium ? (
-                <div className="stack">
-                  <p className="muted">Trocar exercícios da rotina faz parte da personalização avançada do Premium.</p>
-                  <button className="btn btn-primary" onClick={() => go('premium')}><Crown size={18} /> Ver Premium</button>
-                </div>
-              ) : opts.length ? opts.map((o) => (
+              {opts.length ? opts.map((o) => (
                 <button key={o.id} className="list-item" onClick={() => doSwap(swap, o.id)}>
                   <div className="thumb"><Figure exerciseId={o.id} size={62} playing={false} /></div>
                   <div className="grow"><h3>{o.name}</h3><div className="muted small">{o.description}</div></div>

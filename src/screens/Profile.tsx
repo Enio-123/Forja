@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { BarChart3, Camera, ChevronRight, Crown, Download, KeyRound, LogOut, RefreshCw, Trash2 } from 'lucide-react';
+import { BarChart3, Camera, ChevronRight, Download, KeyRound, LogOut, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { GOAL_LABEL, LEVEL_LABEL, PLACE_LABEL, PREFS, RESTRICTIONS, WEEKDAYS } from '../lib/labels';
@@ -29,9 +29,8 @@ async function resizeImage(file: File, size = 256): Promise<string> {
 const num = (v: string, min: number, max: number) => { const n = parseFloat(v.replace(',', '.')); return isFinite(n) && n >= min && n <= max ? n : null; };
 
 export function ProfileScreen() {
-  const { data, premium, saveProfile, signOut, deleteAccount, notify } = useStore();
+  const { data, saveProfile, signOut, deleteAccount, notify } = useStore();
   const p = data!.profile;
-  const plan = data!.plan;
   const fileRef = useRef<HTMLInputElement>(null);
   const [edit, setEdit] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
@@ -45,7 +44,6 @@ export function ProfileScreen() {
     catch (e) { notify(e instanceof Error && e.message === 'tipo' ? 'Escolha um arquivo de imagem.' : errMsg(e)); }
   };
 
-  const trialLeft = plan.trialEndsAt ? Math.ceil((new Date(plan.trialEndsAt).getTime() - Date.now()) / 86400000) : 0;
   const Row = ({ k, v }: { k: string; v: string }) => <div className="row between small" style={{ padding: '6px 0' }}><span className="muted">{k}</span><span style={{ textAlign: 'right' }}>{v}</span></div>;
 
   return (
@@ -60,7 +58,6 @@ export function ProfileScreen() {
         <div className="grow">
           <h2>{p.name || 'Sem nome'}</h2>
           <p className="muted small" style={{ wordBreak: 'break-all' }}>{p.email}</p>
-          <span className={premium ? 'tag orange' : 'tag'} style={{ display: 'inline-block', marginTop: 8 }}>{plan.tier === 'premium' ? 'Premium' : premium ? `Teste Premium · ${trialLeft} ${trialLeft === 1 ? 'dia' : 'dias'}` : 'Plano gratuito'}</span>
         </div>
       </section>
 
@@ -86,14 +83,9 @@ export function ProfileScreen() {
         </div>
 
         <div className="stack" style={{ gap: 10 }}>
-          <button className="list-item" onClick={() => go('premium')}>
-            <span className="thumb" style={{ width: 44, height: 44, borderRadius: 14 }}><Crown size={20} className="accent" /></span>
-            <span className="grow"><h3>Assinatura</h3><span className="muted small">{premium ? 'Ver benefícios e gerenciar' : 'Conhecer o Premium'}</span></span>
-            <ChevronRight size={18} className="faint" />
-          </button>
           <button className="list-item" onClick={() => go('evolucao')}>
             <span className="thumb" style={{ width: 44, height: 44, borderRadius: 14 }}><BarChart3 size={20} className="accent" /></span>
-            <span className="grow"><h3>Histórico</h3><span className="muted small">{data!.sessions.length} treinos registrados</span></span>
+            <span className="grow"><h3>Histórico</h3><span className="muted small">{data!.sessions.length} {data!.sessions.length === 1 ? 'treino registrado' : 'treinos registrados'}</span></span>
             <ChevronRight size={18} className="faint" />
           </button>
           {!isStandalone() && (canInstall() || isIOS()) && (

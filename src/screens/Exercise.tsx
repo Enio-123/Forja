@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Clock, Crown, Dumbbell, Lock, Pause, Play, Search, Target } from 'lucide-react';
+import { ArrowLeft, Clock, Dumbbell, Pause, Play, Search, Target } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { EXERCISES, getExercise } from '../data/exercises';
 import { MUSCLE_LABEL } from '../lib/generator';
@@ -17,18 +17,13 @@ const EQUIP_LABEL = Object.fromEntries(EQUIPS.map((e) => [e.id, e.t])) as Record
 const LEVEL_TAG = { iniciante: 'tag orange', intermediario: 'tag outline', avancado: 'tag' } as const;
 
 export function ExerciseDetail({ id }: { id: string }) {
-  const { data, premium } = useStore();
+  const { data } = useStore();
   const ex = getExercise(id);
   const [playing, setPlaying] = useState(true);
   // best set of each session: heaviest load when loads were logged, otherwise reps (or the longest hold)
-  const progress = useMemo(() => {
-    if (!ex) return null;
-    const p = exerciseProgress(data!.sessions, ex.id, ex.mode === 'tempo');
-    return { ...p, points: premium ? p.points : p.points.slice(-12) };
-  }, [data, ex, premium]);
+  const progress = useMemo(() => (ex ? exerciseProgress(data!.sessions, ex.id, ex.mode === 'tempo') : null), [data, ex]);
 
   if (!ex) return <Empty title="Exercício não encontrado" text="Ele pode ter sido removido." action={<button className="btn btn-ghost" onClick={() => go('rotina')}>Voltar</button>} />;
-  const locked = ex.premium && !premium;
 
   return (
     <motion.div {...fade} className="stack" style={{ gap: 18 }}>
@@ -52,9 +47,6 @@ export function ExerciseDetail({ id }: { id: string }) {
         </div>
         <span className="tag">{CATEGORY_LABEL[ex.category]}</span>
       </div>
-      {locked && (
-        <div className="note row" style={{ gap: 10 }}><Lock size={16} /> <span className="grow">Exercício da biblioteca ampliada do Premium.</span><button className="link small" onClick={() => go('premium')}>Ver</button></div>
-      )}
       <p className="muted">{ex.description}</p>
       <section className="glass card stack" style={{ gap: 10 }}>
         <h3>Como fazer</h3>
@@ -85,11 +77,9 @@ export function ExerciseDetail({ id }: { id: string }) {
 const CATS: (Category | 'todos')[] = ['todos', 'forca', 'cardio', 'core', 'mobilidade'];
 
 export function Library() {
-  const { premium } = useStore();
   const [cat, setCat] = useState<Category | 'todos'>('todos');
   const [q, setQ] = useState('');
   const list = EXERCISES.filter((e) => (cat === 'todos' || e.category === cat) && e.name.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').includes(q.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')));
-  const lockedCount = EXERCISES.filter((e) => e.premium).length;
   return (
     <motion.div {...fade} className="stack" style={{ gap: 18 }}>
       <div className="row">
@@ -101,13 +91,12 @@ export function Library() {
         <input className="input" style={{ paddingLeft: 46 }} placeholder="Buscar exercício" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar exercício" />
       </div>
       <div className="chips">{CATS.map((c) => <button key={c} className="chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c === 'todos' ? 'Todos' : CATEGORY_LABEL[c]}</button>)}</div>
-      {!premium && <p className="note row" style={{ gap: 8 }}><Crown size={16} className="accent" /> {lockedCount} exercícios fazem parte da biblioteca ampliada do Premium.</p>}
       <div className="stack" style={{ gap: 10 }}>
         {list.map((e, i) => (
           <motion.button key={e.id} className="list-item" onClick={() => go('exercicio', e.id)} {...listItem(Math.min(i, 10))}>
             <div className="thumb"><Figure exerciseId={e.id} size={62} playing={false} /></div>
             <div className="grow">
-              <div className="row between"><h3>{e.name}</h3>{e.premium && !premium ? <Lock size={15} className="faint" /> : <span className={LEVEL_TAG[e.level]}>{LEVEL_LABEL[e.level]}</span>}</div>
+              <div className="row between"><h3>{e.name}</h3><span className={LEVEL_TAG[e.level]}>{LEVEL_LABEL[e.level]}</span></div>
               <div className="meta"><span>{CATEGORY_LABEL[e.category]}</span><span>{e.muscles.slice(0, 2).map((m) => MUSCLE_LABEL[m]).join(', ')}</span></div>
             </div>
           </motion.button>
